@@ -44,9 +44,15 @@ export const scene = {
     const yOf = (m) => B - ((Math.log10(m) - lyMin) / (lyMax - lyMin)) * (B - T);
 
     // grid
-    ctx.font = `500 13px ${MONO}`; ctx.textBaseline = 'middle';
+    ctx.font = `500 15px ${MONO}`; ctx.textBaseline = 'middle';
     let ticks = TICKS.filter((t) => t >= yMin && t <= yMax);
     while (ticks.length > 9) ticks = ticks.filter((t, i) => t === 1 || i % 2 === 0);
+    // keep labels at least 30px apart, always keeping 1x
+    const kept = [];
+    for (const t of ticks.slice().sort((a, b) => (a === 1 ? -1 : b === 1 ? 1 : a - b))) {
+      if (kept.every((k) => Math.abs(yOf(k) - yOf(t)) >= 30)) kept.push(t);
+    }
+    ticks = kept;
     for (const t of ticks) {
       const y = Math.round(yOf(t)) + 0.5;
       ctx.strokeStyle = t === 1 ? C.gridStrong : C.grid; ctx.lineWidth = 1;
@@ -60,10 +66,10 @@ export const scene = {
         const x = Math.round(xOf(yr * 365)) + 0.5;
         ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke();
         if (yr * 365 + 182 <= visDays) {
-          ctx.fillStyle = C.muted; ctx.font = `600 13px ${SANS}`;
+          ctx.fillStyle = C.muted; ctx.font = `600 15px ${SANS}`;
           ctx.fillText(`Year ${yr + 1}`, xOf(yr * 365 + 182), B + 22);
         }
-        ctx.fillStyle = C.dim; ctx.font = `500 11px ${MONO}`;
+        ctx.fillStyle = C.dim; ctx.font = `500 13px ${MONO}`;
         ctx.fillText(`day ${yr * 365}`, x, B + 40);
       }
     } else {
@@ -71,13 +77,13 @@ export const scene = {
       for (let d = 0; d <= visDays; d += step) {
         const x = Math.round(xOf(d)) + 0.5;
         ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke();
-        ctx.fillStyle = C.dim; ctx.font = `500 12px ${MONO}`;
+        ctx.fillStyle = C.dim; ctx.font = `500 14px ${MONO}`;
         ctx.fillText(`day ${d}`, x, B + 22);
       }
     }
     ctx.textAlign = 'left';
     if (z > 0.05) {
-      ctx.globalAlpha = z; ctx.fillStyle = C.amber; ctx.font = `600 13px ${SANS}`; ctx.textAlign = 'right';
+      ctx.globalAlpha = z; ctx.fillStyle = C.amber; ctx.font = `600 15px ${SANS}`; ctx.textAlign = 'right';
       ctx.fillText(`Zoomed in: first ${zoomDays} days of every cycle`, R, T + 7);
       ctx.textAlign = 'left'; ctx.globalAlpha = 1;
     }
@@ -106,10 +112,12 @@ export const scene = {
       if (g.peakDay != null && g.peakDay <= Math.min(lim, visDays)) {
         const px = xOf(g.peakDay); const py = yOf(g.peakMultiple);
         ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(px, py - 6); ctx.lineTo(px + 6, py); ctx.lineTo(px, py + 6); ctx.lineTo(px - 6, py); ctx.fill();
-        ctx.font = `600 12px ${SANS}`; ctx.fillStyle = col;
+        ctx.font = `700 19px ${SANS}`;
         const label = `${g.peakDate.slice(0, 4)} top · ${g.peakMultiple >= 100 ? Math.round(g.peakMultiple) : g.peakMultiple.toFixed(1)}x`;
         const tw = ctx.measureText(label).width;
-        ctx.fillText(label, clamp(px - tw / 2, L + 4, R - tw - 4), py - 12);
+        const lx = clamp(px - tw / 2, L + 4, R - tw - 4); const ly = Math.max(T + 34, py - 14);
+        ctx.fillStyle = 'rgba(11,10,8,0.82)'; roundRect(ctx, lx - 7, ly - 19, tw + 14, 27, 6); ctx.fill();
+        ctx.fillStyle = col; ctx.fillText(label, lx, ly);
       }
     });
 
@@ -146,7 +154,7 @@ export const scene = {
       ctx.fillStyle = C.ember; ctx.beginPath(); ctx.arc(x, yOf(head[1]), 6, 0, 7); ctx.fill();
       ctx.strokeStyle = 'rgba(255,106,43,0.6)'; ctx.beginPath(); ctx.arc(x, yOf(head[1]), 6 + pulse * 6, 0, 7); ctx.stroke();
       const label = `Today · day ${cy.currentDay} · ${head[1].toFixed(2)}x`;
-      ctx.font = `700 14px ${SANS}`;
+      ctx.font = `700 16px ${SANS}`;
       const tw = ctx.measureText(label).width;
       const lx = clamp(x + 12, L, R - tw - 16); const ly = yOf(head[1]) - 30;
       ctx.fillStyle = 'rgba(11,10,8,0.85)'; roundRect(ctx, lx - 8, ly - 16, tw + 16, 24, 5); ctx.fill();
@@ -154,8 +162,8 @@ export const scene = {
     }
 
     // legend
-    let lx = L + 8; const ly = T + 6;
-    ctx.font = `600 13px ${SANS}`;
+    let lx = L + 70; const ly = T + 6;
+    ctx.font = `600 15px ${SANS}`;
     for (const g of cy.growth) {
       const col = g.current ? C.ember : g._col || C.muted;
       ctx.fillStyle = col; ctx.fillRect(lx, ly - 4, 18, g.current ? 4 : 3);
@@ -167,11 +175,11 @@ export const scene = {
     const cx = w - cardW - 14; const cyTop = 10;
     ctx.fillStyle = 'rgba(255,255,255,0.025)'; roundRect(ctx, cx, cyTop, cardW, h - 30, 12); ctx.fill();
     ctx.strokeStyle = C.line; ctx.stroke();
-    ctx.fillStyle = C.muted; ctx.font = `600 12px ${SANS}`;
+    ctx.fillStyle = C.muted; ctx.font = `600 14px ${SANS}`;
     ctx.fillText('SAME DAY IN EVERY CYCLE', cx + 18, cyTop + 30);
     ctx.fillStyle = C.text; ctx.font = `600 26px ${SANS}`;
     ctx.fillText(cy.currentDay != null ? `Day ${cy.currentDay}` : 'Cycle not started', cx + 18, cyTop + 64);
-    ctx.fillStyle = C.dim; ctx.font = `500 12px ${SANS}`;
+    ctx.fillStyle = C.dim; ctx.font = `500 14px ${SANS}`;
     ctx.fillText(cur ? `since the ${cur.lowDate} low (${fmt.usd(cur.lowPrice)})` : 'Price is still near its all-time high', cx + 18, cyTop + 84);
 
     const rows = cy.compare || [];
@@ -180,7 +188,7 @@ export const scene = {
       const y = cyTop + 122 + i * 56;
       const g = cy.growth.find((x) => x.label === r.label);
       const col = r.current ? C.ember : g?._col || C.muted;
-      ctx.fillStyle = col; ctx.font = `600 15px ${SANS}`;
+      ctx.fillStyle = col; ctx.font = `600 17px ${SANS}`;
       ctx.fillText(r.label + (r.current ? '  (now)' : ''), cx + 18, y);
       ctx.fillStyle = r.current ? C.amber : C.text; ctx.font = `700 17px ${MONO}`;
       const val = r.multiple != null ? r.multiple.toFixed(2) + 'x' : '--';
@@ -193,11 +201,11 @@ export const scene = {
     if (tops.length) {
       const avg = Math.round(tops.reduce((a, g) => a + g.peakDay, 0) / tops.length);
       const y = h - 88;
-      ctx.fillStyle = C.muted; ctx.font = `600 12px ${SANS}`;
+      ctx.fillStyle = C.muted; ctx.font = `600 14px ${SANS}`;
       ctx.fillText('PAST TOPS CAME ON DAY', cx + 18, y);
-      ctx.fillStyle = C.text; ctx.font = `600 15px ${MONO}`;
+      ctx.fillStyle = C.text; ctx.font = `600 17px ${MONO}`;
       ctx.fillText(tops.map((g) => g.peakDay).join(' · '), cx + 18, y + 24);
-      ctx.fillStyle = C.dim; ctx.font = `500 12px ${SANS}`;
+      ctx.fillStyle = C.dim; ctx.font = `500 14px ${SANS}`;
       ctx.fillText(`average day ${avg}. History, not a forecast.`, cx + 18, y + 44);
     }
 

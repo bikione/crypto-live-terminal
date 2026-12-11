@@ -6,15 +6,16 @@
   "displayTimeZoneLabel": "ET",
 
   "mainScenes": [
-    { "id": "now",      "seconds": 150 },
-    { "id": "market",   "seconds": 60 },
-    { "id": "now",      "seconds": 150 },
-    { "id": "cycles",   "seconds": 40 },
-    { "id": "drawdown", "seconds": 30 },
-    { "id": "now",      "seconds": 150 },
-    { "id": "risk",     "seconds": 40 },
-    { "id": "monthly",  "seconds": 30 }
+    { "id": "now",                              "seconds": 150 },
+    { "ids": ["market", "footprint"],           "seconds": 60 },
+    { "id": "now",                              "seconds": 150 },
+    { "ids": ["cycles", "cyclesStack"],         "seconds": 40 },
+    { "ids": ["drawdown", "drawdownStack"],     "seconds": 30 },
+    { "id": "now",                              "seconds": 150 },
+    { "id": "risk",                             "seconds": 40 },
+    { "id": "monthly",                          "seconds": 30 }
   ],
+  "mainScenesHelp": "Use ids with two scenes to alternate them: the first loop shows the first one, the next loop the second.",
 
   "sidePanels": [
     { "id": "bigpicture", "seconds": 60 },

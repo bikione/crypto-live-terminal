@@ -36,7 +36,7 @@
   <table id="sources"></table>
 
   <script>
-    const SC = ['now', 'market', 'cycles', 'drawdown', 'risk', 'monthly'];
+    const SC = ['now', 'market', 'footprint', 'cycles', 'cyclesStack', 'drawdown', 'drawdownStack', 'risk', 'monthly'];
     const PN = ['bigpicture', 'orderflow', 'events', 'news'];
     document.getElementById('scenes').innerHTML = SC.map((s) => `<button onclick="ctl('scene','${s}')">${s}</button>`).join('');
     document.getElementById('panels').innerHTML = PN.map((s) => `<button onclick="ctl('panel','${s}')">${s}</button>`).join('');
