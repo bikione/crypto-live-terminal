@@ -34,6 +34,7 @@ Default loop: live chart (2.5 min) â†’ market heatmap **or** footprint (1 min) â
 |---|---|
 | ![Market](docs/market-heatmap.jpg) | ![Cycles](docs/cycles-zoomed.jpg) |
 | ![Bears](docs/bear-markets.jpg) | ![Risk](docs/risk.jpg) |
+| ![Footprint](docs/footprint.jpg) | ![Cycles one by one](docs/cycles-stack.jpg) |
 
 ## Run it
 
