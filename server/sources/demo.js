@@ -78,9 +78,9 @@ let walls = [];
 function rebuildBook() {
   const bids = []; const asks = [];
   if (rnd() < 0.05 || !walls.length) {
-    walls = Array.from({ length: 8 }, () => ({ p: Math.round(price * (1 + (rnd() - 0.5) * 0.02) / 10) * 10, q: 8 + rnd() * 40 }));
+    walls = Array.from({ length: 10 }, () => ({ p: Math.round(price * (1 + (rnd() - 0.5) * 0.035) / 10) * 10, q: 8 + rnd() * 40 }));
   }
-  for (let d = 1; d <= 900; d += 1) {
+  for (let d = 1; d <= 1300; d += 1) {
     const base = 0.4 + 2.5 * Math.exp(-d / 120) + rnd() * 0.6;
     const pb = Math.round((price - d) * 100) / 100;
     const pa = Math.round((price + d) * 100) / 100;
@@ -112,39 +112,48 @@ function start() {
   }
   state.candles['4h'] = h4;
   price = h4[h4.length - 1][4];
+  // 1-minute candles for the last 10 hours, then 5-minute candles built from them
   const m1 = [];
   let pm = price * 0.99;
-  const t0 = Math.floor(Date.now() / 60000) * 60000 - 499 * 60000;
-  for (let i = 0; i < 500; i++) {
-    const o = pm; pm = pm + gauss() * 22 + (price - pm) * 0.01;
+  const t0 = Math.floor(Date.now() / 300000) * 300000 - 599 * 60000;
+  for (let i = 0; i < 600; i++) {
+    const o = pm; pm = pm + gauss() * 22 + (price - pm) * 0.004;
     m1.push([t0 + i * 60000, o, Math.max(o, pm) + rnd() * 15, Math.min(o, pm) - rnd() * 15, pm, 5 + rnd() * 40]);
   }
   state.candles['1m'] = m1;
+  const m5 = [];
+  for (let i = 0; i < m1.length; i += 5) {
+    const ch = m1.slice(i, i + 5);
+    m5.push([ch[0][0], ch[0][1], Math.max(...ch.map((c) => c[2])), Math.min(...ch.map((c) => c[3])), ch[ch.length - 1][4], ch.reduce((a, c) => a + c[5], 0)]);
+  }
+  state.candles['5m'] = m5;
   price = pm;
   markDirty('candles');
 
-  // order-flow history for the last two hours
-  for (const c of m1.slice(-121, -1)) {
+  // order-flow history for the chart window
+  for (const c of m1.slice(-480, -1)) {
     const buy = 2e6 + rnd() * 6e6; const sell = 2e6 + rnd() * 6e6 + (c[4] < c[1] ? 2e6 : 0);
     state.flow.cvd.push([c[0], buy - sell, buy, sell]);
-    if (rnd() < 0.3) {
-      const usd = 1e5 * (1 + rnd() * 12) ** 1.4;
+    if (rnd() < 0.08) {
+      const usd = 1e5 * (1 + rnd() * 8) ** 1.3;
       state.flow.bigTrades.unshift({ t: c[0] + rnd() * 60000, price: c[3] + rnd() * (c[2] - c[3]), qty: usd / c[4], usd: Math.round(usd), side: rnd() < 0.5 ? 'buy' : 'sell' });
     }
   }
   state.flow.bigTrades.sort((a, b) => b.t - a.t);
-  state.flow.bigTrades.length = Math.min(40, state.flow.bigTrades.length);
+  state.flow.bigTrades.length = Math.min(200, state.flow.bigTrades.length);
 
   // heat history so the chart isn't empty at start
   rebuildBook();
   flow.attachBook(book);
   const binUsd = state.heat.binUsd;
-  for (let i = 120 * 6; i > 0; i--) {
-    const t = Date.now() - i * 10000;
-    const c = m1[Math.max(0, m1.length - 1 - Math.floor(i / 6))];
+  const stepMs = flow.SAMPLE_MS;
+  const cols = Math.floor((flow.KEEP_MIN * 60000) / stepMs);
+  for (let i = cols; i > 0; i--) {
+    const t = Date.now() - i * stepMs;
+    const c = m1[Math.max(0, m1.length - 1 - Math.floor((i * stepMs) / 60000))];
     const mid = c[4];
-    const base = Math.floor((mid * 0.988) / binUsd) * binUsd;
-    const n = Math.ceil((mid * 0.024) / binUsd) + 1;
+    const base = Math.floor((mid * (1 - flow.RANGE_PCT)) / binUsd) * binUsd;
+    const n = Math.ceil((mid * 2 * flow.RANGE_PCT) / binUsd) + 1;
     const saved = price; price = mid; rebuildBook(); price = saved;
     state.heat.columns.push({ t, base, bins: book.column(base, binUsd, n) });
   }
@@ -162,11 +171,13 @@ function start() {
       const qty = big ? 2 + rnd() * 8 : rnd() * 0.15;
       flow.onTrade(now, price, qty, side);
     }
-    const arr = state.candles['1m'];
-    const minute = Math.floor(now / 60000) * 60000;
-    let last = arr[arr.length - 1];
-    if (last[0] !== minute) { last = [minute, price, price, price, price, 0]; arr.push(last); if (arr.length > 600) arr.shift(); }
-    last[2] = Math.max(last[2], price); last[3] = Math.min(last[3], price); last[4] = price; last[5] += n * 0.05;
+    for (const [tf, ms] of [['1m', 60000], ['5m', 300000]]) {
+      const arr = state.candles[tf];
+      const bucket = Math.floor(now / ms) * ms;
+      let last = arr[arr.length - 1];
+      if (last[0] !== bucket) { last = [bucket, price, price, price, price, 0]; arr.push(last); if (arr.length > 600) arr.shift(); }
+      last[2] = Math.max(last[2], price); last[3] = Math.min(last[3], price); last[4] = price; last[5] += n * 0.05;
+    }
     for (const tf of ['4h', '1d', '1w']) {
       const l = state.candles[tf][state.candles[tf].length - 1];
       l[4] = price; l[2] = Math.max(l[2], price); l[3] = Math.min(l[3], price);

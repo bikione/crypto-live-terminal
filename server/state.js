@@ -9,7 +9,7 @@ bus.setMaxListeners(50);
 const state = {
   meta: { demo: false, startedAt: Date.now(), sources: {} },
   ticker: null,          // { price, open24h, high24h, low24h, changePct24h, volQuote24h, ts }
-  candles: { '1m': [], '4h': [], '1d': [], '1w': [] }, // [t, o, h, l, c, v]
+  candles: { '1m': [], '5m': [], '4h': [], '1d': [], '1w': [] }, // [t, o, h, l, c, v]
   heat: { binUsd: 10, columns: [] }, // { t, base, bins: [qty...] }
   flow: { cvd: [], bigTrades: [], buyUsd5m: 0, sellUsd5m: 0 },
   book: { bids: [], asks: [], mid: null }, // walls: [price, qtyBtc]

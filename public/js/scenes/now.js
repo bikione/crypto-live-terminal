@@ -75,7 +75,7 @@ function buildHeat(windowStart) {
 
 export const scene = {
   id: 'now',
-  title: () => `${store.config?.displayPair || 'BTC/USDT'} · 1 minute · live liquidity heatmap`,
+  title: () => `${store.config?.displayPair || 'BTC/USDT'} · 5 minute · live liquidity heatmap`,
   subtitle: () => 'Binance spot. Blue bands = limit orders waiting to be filled, gold = big walls. Circles = big market orders of $100K or more.',
 
   draw(canvas, now) {
@@ -84,7 +84,12 @@ export const scene = {
     const { ctx, w, h } = fitCanvas(canvas);
     ctx.clearRect(0, 0, w, h);
 
-    const minutes = store.config?.nowChart?.candleMinutes || 120;
+    const nc = store.config?.nowChart || {};
+    const minutes = nc.chartMinutes || nc.candleMinutes || 480;
+    const tf = nc.candleTf || '5m';
+    const tfMs = tf === '1m' ? 60000 : tf === '15m' ? 900000 : 300000;
+    const slots = minutes / (tfMs / 60000);       // candles in the window
+    const GAP_SLOTS = 3;                          // empty space between the last candle and the order book
     const L = 16; const R = 86; const T = 12; const B = 28;
     const cvdH = 104; const gap = 10;
     const plotR = w - R;
@@ -93,13 +98,14 @@ export const scene = {
     const mainTop = T; const mainBot = h - B - cvdH - gap;
     const cvdTop = mainBot + gap; const cvdBot = h - B;
 
-    const tEnd = now;
     const tStart = now - minutes * 60000;
+    const tEnd = now + GAP_SLOTS * tfMs;
     const xOf = (t) => L + ((t - tStart) / (tEnd - tStart)) * (xNowPos - L);
+    const xLive = xOf(now);
 
     if (store.heatVersion !== builtVersion) { buildHeat(tStart); builtVersion = store.heatVersion; }
 
-    const candles = (s.candles['1m'] || []).filter((c) => c[0] >= tStart - 60000);
+    const candles = (s.candles[tf] || s.candles['1m'] || []).filter((c) => c[0] >= tStart - tfMs);
     if (!candles.length) {
       ctx.fillStyle = C.muted; ctx.font = `500 18px ${SANS}`;
       ctx.fillText('Waiting for live candles…', L + 20, mainTop + 40);
@@ -146,7 +152,8 @@ export const scene = {
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'center';
     const tz = store.config?.displayTimeZoneLabel || '';
-    for (let t = Math.ceil(tStart / 900000) * 900000; t < tEnd; t += 900000) {
+    const tickMs = minutes > 240 ? 3600000 : 900000;
+    for (let t = Math.ceil(tStart / tickMs) * tickMs; t < now; t += tickMs) {
       const x = Math.round(xOf(t)) + 0.5;
       ctx.strokeStyle = C.grid;
       ctx.beginPath(); ctx.moveTo(x, mainTop); ctx.lineTo(x, cvdBot); ctx.stroke();
@@ -201,11 +208,11 @@ export const scene = {
     }
 
     // candles: dark outline first, then bright bodies, so they pop off the heatmap
-    const cw = Math.max(3, ((xNowPos - L) / minutes) * 0.7);
+    const cw = Math.max(3, ((xNowPos - L) / (slots + GAP_SLOTS)) * 0.68);
     const UP = '#3ff0c8'; const DOWN = '#ff5a3c';
     for (const pass of [0, 1]) {
       for (const c of candles) {
-        const x = Math.round(xOf(c[0] + 30000));
+        const x = Math.round(xOf(c[0] + tfMs / 2));
         const up = c[4] >= c[1];
         const yo = yOf(c[1]); const yc = yOf(c[4]);
         const top = Math.min(yo, yc); const bh = Math.max(1.5, Math.abs(yc - yo));
@@ -229,7 +236,7 @@ export const scene = {
     candles.forEach((c, i) => {
       const tp = (c[2] + c[3] + c[4]) / 3;
       pv += tp * c[5]; vv += c[5];
-      const x = xOf(c[0] + 30000); const y = yOf(pv / vv);
+      const x = xOf(c[0] + tfMs / 2); const y = yOf(pv / vv);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.strokeStyle = 'rgba(255,214,120,0.9)'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
@@ -270,24 +277,30 @@ export const scene = {
     // CVD strip
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.fillRect(L, cvdTop, plotR - L, cvdBot - cvdTop);
-    const cvd = (s.flow?.cvd || []).filter((c) => c[0] >= tStart);
+    const groups = new Map();
+    for (const c of s.flow?.cvd || []) {
+      if (c[0] < tStart) continue;
+      const k = Math.floor(c[0] / tfMs) * tfMs;
+      groups.set(k, (groups.get(k) || 0) + c[1]);
+    }
+    const cvd = [...groups.entries()].sort((a, b) => a[0] - b[0]);
     if (cvd.length) {
       const maxAbs = Math.max(...cvd.map((c) => Math.abs(c[1])), 1);
       const mid = (cvdTop + cvdBot) / 2;
       const half = (cvdBot - cvdTop) / 2 - 8;
       for (const c of cvd) {
-        const x = xOf(c[0] + 30000);
+        const x = xOf(c[0] + tfMs / 2);
         const bh = (c[1] / maxAbs) * half;
         ctx.fillStyle = c[1] >= 0 ? 'rgba(47,211,176,0.55)' : 'rgba(255,90,60,0.55)';
         ctx.fillRect(Math.round(x - cw / 2), bh >= 0 ? mid - bh : mid, Math.round(cw), Math.abs(bh));
       }
-      let cum = 0; const pts = cvd.map((c) => { cum += c[1]; return [xOf(c[0] + 30000), cum]; });
+      let cum = 0; const pts = cvd.map((c) => { cum += c[1]; return [xOf(c[0] + tfMs / 2), cum]; });
       const cmax = Math.max(...pts.map((p) => Math.abs(p[1])), 1);
       ctx.beginPath();
       pts.forEach(([x, v], i) => { const y = mid - (v / cmax) * half; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
       ctx.strokeStyle = C.amber; ctx.lineWidth = 1.6; ctx.stroke();
       ctx.fillStyle = C.muted; ctx.font = `500 11px ${SANS}`;
-      ctx.fillText('BUY vs SELL PRESSURE (CVD)  ·  bar up = more market buying that minute, bar down = more selling  ·  line = running total', L + 8, cvdTop + 14);
+      ctx.fillText('BUY vs SELL PRESSURE (CVD)  ·  bar up = more market buying in that candle, bar down = more selling  ·  line = running total', L + 8, cvdTop + 14);
       ctx.fillStyle = cum >= 0 ? C.up : C.down; ctx.font = `600 13px ${MONO}`; ctx.textBaseline = 'middle';
       ctx.fillText(fmt.big(cum).replace('$-', '-$'), plotR + 7, mid);
       ctx.textBaseline = 'alphabetic';

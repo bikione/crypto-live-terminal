@@ -59,7 +59,8 @@ export function connect() {
       emit(keys);
     } else if (msg.type === 'heatcol') {
       store.heat.push(msg.col);
-      const keep = 760;
+      const nc = store.config?.nowChart || {};
+      const keep = Math.ceil(((nc.chartMinutes || 480) * 60) / (nc.heatmapSampleSeconds || 30)) + 20;
       if (store.heat.length > keep) store.heat.splice(0, store.heat.length - keep);
       store.heatVersion++;
       emit(['heat']);

@@ -24,10 +24,11 @@
   ],
 
   "nowChart": {
-    "candleMinutes": 120,
+    "candleTf": "5m",
+    "chartMinutes": 480,
     "heatmapBinUsd": 10,
-    "heatmapRangePct": 1.2,
-    "heatmapSampleSeconds": 10,
+    "heatmapRangePct": 2,
+    "heatmapSampleSeconds": 30,
     "bigTradeUsd": 100000
   },
 

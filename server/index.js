@@ -82,6 +82,7 @@ setInterval(() => {
     if (k === 'liveCandle') {
       parts.liveCandle = {
         '1m': state.candles['1m'].slice(-2),
+        '5m': state.candles['5m'].slice(-2),
         '4h': state.candles['4h'].slice(-1),
         '1d': state.candles['1d'].slice(-1),
         '1w': state.candles['1w'].slice(-1),

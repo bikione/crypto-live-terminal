@@ -14,7 +14,7 @@ flow.attachBook(book);
 const toCandle = (k) => [k[0], +k[1], +k[2], +k[3], +k[4], +k[5]];
 
 async function loadCandles(symbol) {
-  const plan = [['1m', 500], ['4h', 300], ['1d', 400], ['1w', 300]];
+  const plan = [['1m', 500], ['5m', 300], ['4h', 300], ['1d', 400], ['1w', 300]];
   for (const [tf, limit] of plan) {
     const rows = await getJson(`${REST}/api/v3/klines?symbol=${symbol}&interval=${tf}&limit=${limit}`);
     state.candles[tf] = rows.map(toCandle);
@@ -44,14 +44,14 @@ function touchLive(price) {
 
 function onKline(k) {
   const c = [k.t, +k.o, +k.h, +k.l, +k.c, +k.v];
-  const arr = state.candles['1m'];
+  const arr = state.candles[k.i] || state.candles['1m'];
   const last = arr[arr.length - 1];
   if (last && last[0] === c[0]) arr[arr.length - 1] = c;
   else if (!last || c[0] > last[0]) {
     arr.push(c);
     if (arr.length > 600) arr.shift();
   }
-  touchLive(c[4]);
+  if (k.i === '1m') touchLive(c[4]);
   markDirty('liveCandle');
 }
 
@@ -65,7 +65,7 @@ function onTicker(d) {
 
 function connect(symbol) {
   const s = symbol.toLowerCase();
-  const streams = [`${s}@aggTrade`, `${s}@depth@100ms`, `${s}@kline_1m`, `${s}@ticker`].join('/');
+  const streams = [`${s}@aggTrade`, `${s}@depth@100ms`, `${s}@kline_1m`, `${s}@kline_5m`, `${s}@ticker`].join('/');
   let buffer = [];
   let synced = false;
   let lastU = 0;

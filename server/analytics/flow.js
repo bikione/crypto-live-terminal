@@ -6,9 +6,9 @@ const { readJson } = require('../util');
 const cfg = readJson('config/screen.json', {}).nowChart || {};
 const BIG_USD = cfg.bigTradeUsd || 100000;
 const BIN_USD = cfg.heatmapBinUsd || 10;
-const RANGE_PCT = (cfg.heatmapRangePct || 1.2) / 100;
-const SAMPLE_MS = (cfg.heatmapSampleSeconds || 10) * 1000;
-const KEEP_MIN = cfg.candleMinutes || 120;
+const RANGE_PCT = (cfg.heatmapRangePct || 2) / 100;
+const SAMPLE_MS = (cfg.heatmapSampleSeconds || 30) * 1000;
+const KEEP_MIN = cfg.chartMinutes || cfg.candleMinutes || 480;
 
 state.heat.binUsd = BIN_USD;
 
@@ -25,7 +25,7 @@ function flushBurst() {
       side: burst.side,
     };
     state.flow.bigTrades.unshift(t);
-    state.flow.bigTrades.length = Math.min(state.flow.bigTrades.length, 40);
+    state.flow.bigTrades.length = Math.min(state.flow.bigTrades.length, 200);
     markDirty('flow');
   }
   burst = null;
@@ -93,4 +93,4 @@ function start() {
   setInterval(sampleHeat, SAMPLE_MS);
 }
 
-module.exports = { onTrade, attachBook, start, BIN_USD };
+module.exports = { onTrade, attachBook, start, BIN_USD, SAMPLE_MS, RANGE_PCT, KEEP_MIN };

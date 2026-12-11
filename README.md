@@ -14,7 +14,7 @@ A custom 1920×1080 screen for a 24/7 crypto live stream. A small Node.js data e
 
 | Scene | What it shows |
 |---|---|
-| `now` | 1-minute candles over a **liquidity heatmap** (resting limit orders over the last 2 hours), big taker orders as bubbles, VWAP, the order book right now, and a CVD strip |
+| `now` | 5-minute candles over a **liquidity heatmap** (limit orders waiting, last 8 hours), big taker orders as bubbles, VWAP, the order book right now, and a CVD strip |
 | `market` | **Heatmap of the top 50 coins**: tile size is market cap, colour is 24h change, plus breadth and dominance |
 | `cycles` | **Every Bitcoin cycle lined up from its cycle low** (2010–13, 2014–17, 2018–21, 2022–25 vs 2026–29), log scale, with a same-day comparison. After 12 seconds it zooms into the first days so a young cycle is readable |
 | `drawdown` | **Bear markets compared**: drop from each cycle top, with the current one drawn as a filled "pit" |
@@ -104,7 +104,7 @@ Plain questions work too ("what's the fear and greed?", "when is the next fomc?"
 `config/screen.json`:
 
 - `mainScenes` / `sidePanels`: order and seconds. Repeat `now` as often as you like.
-- `nowChart`: minutes of candles, heatmap bin size ($10), range (±1.2%), sample rate (10s), big-order threshold ($100K).
+- `nowChart`: candle timeframe (5m), hours shown (8), heatmap bin size ($10), range (±2%), sample rate (30s), big-order threshold ($100K).
 - `cycles.lows`: cycle low dates used to line up the cycles (the real low within 60 days is found automatically). The current cycle starts at the lowest close after the latest all-time high.
 - `displayTimeZone`: the clock and event times (ET by default).
 
