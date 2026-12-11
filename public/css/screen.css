@@ -47,11 +47,11 @@ body { font-family: var(--sans); color: var(--text); }
 /* ---------- top bar ---------- */
 #topbar {
   position: absolute; left: 16px; top: 14px; width: 1888px; height: 98px;
-  display: flex; align-items: center; gap: 26px; padding: 0 22px;
+  display: flex; align-items: center; gap: 20px; padding: 0 20px;
   background: linear-gradient(180deg, var(--panel2), var(--panel));
   border: 1px solid var(--line); border-radius: 14px;
 }
-.brand { width: 250px; }
+.brand { width: 228px; }
 .live { display: inline-flex; align-items: center; gap: 7px; font: 600 13px var(--mono); letter-spacing: 2px; color: var(--ember); }
 .live .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 10px var(--ember); animation: pulse 1.6s infinite; }
 @keyframes pulse { 50% { opacity: 0.25; } }
@@ -74,18 +74,25 @@ body { font-family: var(--sans); color: var(--text); }
 .odometer.flash-down { color: var(--down); }
 .odometer { transition: color 0.6s; }
 
-.range-block { width: 200px; }
+.range-block { width: 170px; }
 .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; }
 .range-bar { position: relative; height: 8px; border-radius: 4px; background: #2a241c; margin: 9px 0 6px; }
 .range-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, var(--down), var(--amber), var(--up)); opacity: 0.55; }
 .range-mark { position: absolute; top: -5px; width: 4px; height: 18px; border-radius: 2px; background: var(--text); box-shadow: 0 0 8px rgba(255,255,255,0.6); transition: left 0.5s; }
 .range-ends { display: flex; justify-content: space-between; font: 500 12px var(--mono); color: var(--muted); }
 
-.stats { flex: 1; display: flex; gap: 10px; justify-content: flex-end; }
-.stat { min-width: 132px; padding: 9px 13px; border-radius: 10px; background: rgba(255,255,255,0.025); border: 1px solid var(--line); }
+.stats { flex: 1; display: flex; gap: 8px; justify-content: flex-end; }
+.stat { min-width: 124px; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,0.025); border: 1px solid var(--line); }
 .stat .v { font: 600 21px var(--mono); margin-top: 3px; white-space: nowrap; }
 .stat .s { font-size: 11px; color: var(--dim); margin-top: 1px; white-space: nowrap; }
-.stat.fng .v span { font: 500 14px var(--sans); margin-left: 6px; }
+.stat.fng { min-width: 300px; padding: 5px 14px 7px; }
+.fng-top { display: flex; justify-content: space-between; align-items: baseline; }
+.fng-src { font-size: 10px; color: var(--dim); }
+.fng-main { display: flex; align-items: baseline; gap: 10px; margin-top: 1px; line-height: 1; }
+.fng-num { font: 700 46px var(--mono); letter-spacing: -1px; }
+.fng-word { font: 700 30px var(--sans); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+.fng-bar { position: relative; height: 5px; border-radius: 3px; margin-top: 4px; background: linear-gradient(90deg, #ff4a2a, #ff7a2f 30%, #ffb547 50%, #7bd389 70%, #2fd3b0); opacity: 0.9; }
+.fng-bar i { position: absolute; top: -3px; width: 4px; height: 11px; border-radius: 2px; background: var(--text); box-shadow: 0 0 6px rgba(0,0,0,0.8); }
 
 .clock { width: 128px; text-align: right; }
 #clock-time { font: 600 22px var(--mono); }

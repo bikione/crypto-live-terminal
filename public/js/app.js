@@ -65,6 +65,21 @@ function setPrice(p) {
 }
 
 // ---------- top bar ----------
+function fngColor(v) {
+  if (v < 25) return '#ff4a2a';
+  if (v < 45) return '#ff7a2f';
+  if (v <= 55) return '#ffb547';
+  if (v <= 75) return '#7bd389';
+  return '#2fd3b0';
+}
+
+// Big Fear & Greed block: large number, large word, and a small 0-100 bar
+function fngHtml(f) {
+  const col = fngColor(f.value);
+  return `<div class="fng-top"><span class="label">Fear &amp; Greed</span><span class="fng-src">alternative.me</span></div>
+    <div class="fng-main"><span class="fng-num" style="color:${col}">${f.value}</span><span class="fng-word" style="color:${col};${f.label.length > 8 ? 'font-size:21px' : ''}">${esc(f.label)}</span></div>
+    <div class="fng-bar"><i style="left:calc(${f.value}% - 2px)"></i></div>`;
+}
 function topbar(nowTs) {
   const s = store.state;
   if (!s) return;
@@ -83,13 +98,15 @@ function topbar(nowTs) {
   const next = (s.events || []).find((e) => e.ts > nowTs);
   const p = s.perp; const g = s.market?.global; const f = s.fng;
   const stats = [
-    ['fng', 'Fear & Greed', f ? `${f.value}<span class="${f.value >= 50 ? 'up' : 'down'}">${esc(f.label)}</span>` : '--', 'alternative.me'],
+    ['fng', 'Fear & Greed', f ? fngHtml(f) : '--', ''],
     ['', 'Funding / hr', p ? `<span class="${p.funding >= 0 ? 'up' : 'down'}">${(p.funding * 100).toFixed(4)}%</span>` : '--', p?.source || 'Hyperliquid'],
     ['', 'Open interest', p ? fmt.big(p.oiUsd) : '--', p?.source || 'Hyperliquid'],
     ['', 'BTC dominance', g ? g.btcDom.toFixed(1) + '%' : '--', 'CoinGecko'],
     ['', next ? `Next: ${next.kind === 'fomc' ? 'FOMC' : next.kind === 'cpi' ? 'CPI' : next.kind === 'jobs' ? 'Jobs report' : 'Event'}` : 'Next event', next ? fmt.countdownText(next.ts, nowTs) : '--', next ? fmt.dateEt(next.ts) : ''],
   ];
-  const html = stats.map(([cls, label, v, sub]) => `<div class="stat ${cls}"><div class="label">${label}</div><div class="v">${v}</div><div class="s">${esc(sub)}</div></div>`).join('');
+  const html = stats.map(([cls, label, v, sub]) => cls === 'fng'
+    ? `<div class="stat fng">${v}</div>`
+    : `<div class="stat ${cls}"><div class="label">${label}</div><div class="v">${v}</div><div class="s">${esc(sub)}</div></div>`).join('');
   if (html !== topbar._html) { $('stats').innerHTML = html; topbar._html = html; }
 }
 
