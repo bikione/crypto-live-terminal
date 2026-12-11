@@ -8,12 +8,12 @@ import { scene as drawdown } from './scenes/drawdown.js';
 import { scene as risk } from './scenes/risk.js';
 import { scene as monthly } from './scenes/monthly.js';
 import { scene as footprint } from './scenes/footprint.js';
-import { cyclesStack, drawdownStack } from './scenes/stack.js';
+import { drawdownStack } from './scenes/stack.js';
 
-const SCENES = { now, market, footprint, cycles, cyclesStack, drawdown, drawdownStack, risk, monthly };
+const SCENES = { now, market, footprint, cycles, drawdown, drawdownStack, risk, monthly };
 const SCENE_NAMES = {
   now: 'Live chart', market: 'Market heatmap', footprint: 'Market footprint', cycles: 'Cycle comparison',
-  cyclesStack: 'Cycles one by one', drawdown: 'Bear markets compared', drawdownStack: 'Bear markets one by one',
+  drawdown: 'Bear markets compared', drawdownStack: 'Bear markets one by one',
   risk: 'Cycle risk', monthly: 'Monthly returns',
 };
 const $ = (id) => document.getElementById(id);
@@ -200,10 +200,12 @@ function setupRotations() {
 
 // ---------- bottom strip + chat + ticker ----------
 function strip(nowTs) {
-  const list = (store.state?.events || []).filter((e) => e.ts > nowTs).slice(0, 4);
+  // events from today that already happened stay, marked "Happened today"
+  const list = (store.state?.events || []).slice(0, 4);
   const label = (k) => ({ fomc: 'FOMC', cpi: 'CPI', jobs: 'Jobs', crypto: 'Crypto', halving: 'Halving' }[k] || k);
   const html = list.map((e) => `<div class="strip-item"><span class="kind ${e.kind}">${label(e.kind)}</span>
-    <div class="t">${esc(e.title)}</div><div class="w">${fmt.dateEt(e.ts)}</div><div class="c">${fmt.countdownText(e.ts, nowTs)}</div></div>`).join('');
+    <div class="t">${esc(e.title)}</div><div class="w">${fmt.dateEt(e.ts)}</div>
+    ${e.ts <= nowTs ? '<div class="c done">Happened today</div>' : `<div class="c">${fmt.countdownText(e.ts, nowTs)}</div>`}</div>`).join('');
   if (html !== strip._html) { $('strip-items').innerHTML = html; strip._html = html; }
 }
 

@@ -181,9 +181,11 @@ const events = {
     host.append(this.el);
   },
   draw(now) {
-    const list = (store.state?.events || []).filter((e) => e.ts > now - 3600000);
-    if (!list.length) { this.el.innerHTML = '<div class="muted">No events loaded.</div>'; return; }
-    const [first, ...rest] = list;
+    const all = store.state?.events || [];
+    const done = all.filter((e) => e.ts <= now);        // happened today
+    const upcoming = all.filter((e) => e.ts > now);
+    if (!upcoming.length && !done.length) { this.el.innerHTML = '<div class="muted">No events loaded.</div>'; return; }
+    const [first, ...rest] = upcoming.length ? upcoming : done;
     const cd = fmt.countdown(first.ts, now);
     const p2 = (x) => String(x).padStart(2, '0');
     const live = first.ts <= now;
@@ -195,7 +197,11 @@ const events = {
         <div class="cd">${live ? 'Happening now' : `${cd.d}<small>d</small>${p2(cd.h)}<small>h</small>${p2(cd.m)}<small>m</small>${p2(cd.s)}<small>s</small>`}</div>
         ${first.note ? `<div class="note">${esc(first.note)}</div>` : ''}
       </div>
-      ${rest.slice(0, 7).map((e) => `
+      ${done.slice(0, 2).map((e) => `
+        <div class="ev-row"><span class="kind ${e.kind}">${kindLabel(e.kind)}</span>
+          <div><div class="t">${esc(e.title)}</div><div class="w">${fmt.dateEt(e.ts)}</div></div>
+          <div class="c done">Happened today</div></div>`).join('')}
+      ${rest.slice(0, 7 - Math.min(2, done.length)).map((e) => `
         <div class="ev-row"><span class="kind ${e.kind}">${kindLabel(e.kind)}</span>
           <div><div class="t">${esc(e.title)}</div><div class="w">${fmt.dateEt(e.ts)}</div></div>
           <div class="c">${fmt.countdownText(e.ts, now)}</div></div>`).join('')}`;

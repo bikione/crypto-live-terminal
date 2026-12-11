@@ -31,8 +31,18 @@ function optionExpiries(now, count = 3) {
   return out;
 }
 
+// Midnight of today in the screen's time zone, as UTC milliseconds.
+function startOfToday(tz) {
+  const d = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  return zonedToUtc(d, '00:00', tz);
+}
+
+// Rebuilt every minute. config/events.json is read fresh each time, so
+// edits to it show up without a restart. An event stays on the list for
+// the rest of the day it happened ("Happened today"), then drops off.
 function build() {
   const file = readJson('config/events.json', { events: [], custom: [] });
+  const displayTz = readJson('config/screen.json', {}).displayTimeZone || 'America/New_York';
   const tz = file.timeZone || 'America/New_York';
   const now = Date.now();
   const list = [...(file.events || []), ...(file.custom || [])]
@@ -42,10 +52,11 @@ function build() {
   if (state.chain?.halving) {
     list.push({ ts: state.chain.halving.etaTs, kind: 'halving', title: 'Bitcoin halving (estimate)', note: `Block ${state.chain.halving.block.toLocaleString('en-US')}, ${state.chain.halving.blocksLeft.toLocaleString('en-US')} blocks left` });
   }
+  const today = startOfToday(displayTz);
   state.events = list
-    .filter((e) => e.ts > now - 2 * 3600000)
+    .filter((e) => e.ts >= today)
     .sort((a, b) => a.ts - b.ts)
-    .slice(0, 14);
+    .slice(0, 16);
   markDirty('events');
 }
 

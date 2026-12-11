@@ -72,6 +72,15 @@ function connect(symbol) {
   let closed = false;
 
   const ws = new WebSocket(WS + streams);
+  // Watchdog: if the connection goes quiet for 60s without closing
+  // (it happens on long 24/7 runs), drop it so it reconnects.
+  let lastMsg = Date.now();
+  const watchdog = setInterval(() => {
+    if (Date.now() - lastMsg > 60000) {
+      setSource('binance', 'down', 'No data for 60s, reconnecting');
+      try { ws.close(); } catch { /* onclose reconnects */ }
+    }
+  }, 15000);
 
   const resync = async () => {
     synced = false;
@@ -105,6 +114,7 @@ function connect(symbol) {
   };
 
   ws.onmessage = (ev) => {
+    lastMsg = Date.now();
     let msg;
     try { msg = JSON.parse(ev.data); } catch { return; }
     const d = msg.data;
@@ -126,6 +136,8 @@ function connect(symbol) {
   };
 
   ws.onclose = () => {
+    if (closed) return;
+    clearInterval(watchdog);
     closed = true;
     setSource('binance', 'down', 'Reconnecting');
     setTimeout(() => connect(symbol), 3000);

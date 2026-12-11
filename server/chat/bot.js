@@ -38,9 +38,12 @@ function nextEvent(kinds) {
 }
 
 function eventAnswer(kinds, name) {
+  // state.events only keeps events from today onward, so a past one here happened today
+  const today = state.events.find((e) => e.ts <= Date.now() && kinds.includes(e.kind));
   const e = nextEvent(kinds);
-  if (!e) return `No upcoming ${name} on the calendar yet.`;
-  return `Next ${e.title}: ${whenEt(e.ts)}, in ${countdown(e.ts)}.${e.note ? ' ' + e.note + '.' : ''}`;
+  const head = today ? `${today.title} happened today (${whenEt(today.ts)}). ` : '';
+  if (!e) return head || `No upcoming ${name} on the calendar yet.`;
+  return `${head}Next ${e.title}: ${whenEt(e.ts)}, in ${countdown(e.ts)}.${!today && e.note ? ' ' + e.note + '.' : ''}`;
 }
 
 function coinPrice(sym) {

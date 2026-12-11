@@ -162,7 +162,7 @@ export const scene = {
     }
     ctx.textAlign = 'left';
     ctx.fillStyle = C.dim;
-    ctx.fillText(tz, L, h - 8);
+    ctx.fillText(tz, plotR + 10, h - 8);
 
     // order book profile right of "now"
     if (heatImg?.last) {

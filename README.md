@@ -18,13 +18,12 @@ A custom 1920×1080 screen for a 24/7 crypto live stream. A small Node.js data e
 | `market` | **Heatmap of the top 50 coins**: tile size is market cap, colour is 24h change, plus breadth and dominance |
 | `footprint` | **Market footprint**: the top 50 coins as packed bubbles sized by market cap and coloured by kind of coin (chains, DeFi, memes, AI...). The ring and % show the 24h change, and small coins are labelled with leader lines |
 | `cycles` | **Every Bitcoin cycle lined up from its cycle low** (2010–13, 2014–17, 2018–21, 2022–25 vs 2026–29), log scale, with a same-day comparison. After 12 seconds it zooms into the first days so a young cycle is readable |
-| `cyclesStack` | **Cycles one by one**: the current cycle as a big fan-line chart on top, each past cycle as its own smaller chart below, all on the same day axis, with a "today" line through all of them |
 | `drawdown` | **Bear markets compared**: drop from each cycle top, with the current one drawn as a filled "pit" |
 | `drawdownStack` | **Bear markets one by one**: the same stacked fan-line layout for drops from each top |
 | `risk` | **Cycle risk score** (0 to 1) as a gauge, plus BTC price history coloured by the score |
 | `monthly` | **Monthly returns heatmap** since 2013; tiles flip in row by row |
 
-Default loop: live chart (2.5 min) → market heatmap **or** footprint (1 min) → live chart → cycles **or** cycles one by one → bear markets **or** bear markets one by one → live chart → risk → monthly → repeat. Slots written as `"ids": ["market", "footprint"]` take turns: the first loop shows the first scene, the next loop the second.
+Default loop: live chart (2.5 min) → market heatmap **or** footprint (1 min) → live chart → cycles → bear markets **or** bear markets one by one → live chart → risk → monthly → repeat. Slots written as `"ids": ["market", "footprint"]` take turns: the first loop shows the first scene, the next loop the second.
 
 **Side panel** (rotates): big picture (4h, daily and weekly charts with their trend lines), order flow (buy/sell pressure, CVD, big orders tape, funding/OI), upcoming events (2.5 min, with a live countdown), and news.
 
@@ -34,7 +33,7 @@ Default loop: live chart (2.5 min) → market heatmap **or** footprint (1 min) �
 |---|---|
 | ![Market](docs/market-heatmap.jpg) | ![Cycles](docs/cycles-zoomed.jpg) |
 | ![Bears](docs/bear-markets.jpg) | ![Risk](docs/risk.jpg) |
-| ![Footprint](docs/footprint.jpg) | ![Cycles one by one](docs/cycles-stack.jpg) |
+| ![Footprint](docs/footprint.jpg) | ![Bear markets one by one](docs/bears-stack.jpg) |
 
 ## Run it
 

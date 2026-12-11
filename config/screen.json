@@ -9,7 +9,7 @@
     { "id": "now",                              "seconds": 150 },
     { "ids": ["market", "footprint"],           "seconds": 60 },
     { "id": "now",                              "seconds": 150 },
-    { "ids": ["cycles", "cyclesStack"],         "seconds": 40 },
+    { "id": "cycles",                           "seconds": 40 },
     { "ids": ["drawdown", "drawdownStack"],     "seconds": 30 },
     { "id": "now",                              "seconds": 150 },
     { "id": "risk",                             "seconds": 40 },
