@@ -139,7 +139,7 @@ export const scene = {
 
     // grid + price axis
     const step = niceStep(view.hi - view.lo, 7);
-    ctx.font = `500 13px ${MONO}`;
+    ctx.font = `500 15px ${MONO}`;
     ctx.textBaseline = 'middle';
     for (let p = Math.ceil(view.lo / step) * step; p <= view.hi; p += step) {
       const y = Math.round(yOf(p)) + 0.5;
@@ -180,7 +180,7 @@ export const scene = {
         ctx.fillRect(xNowPos + 6, y0, len, Math.max(1, y1 - y0 - 0.5));
       }
       ctx.fillStyle = 'rgba(11,10,8,0.8)'; ctx.fillRect(xNowPos + 2, mainTop + 3, profileW - 6, 18);
-      ctx.fillStyle = C.muted; ctx.font = `600 10px ${SANS}`;
+      ctx.fillStyle = C.muted; ctx.font = `600 12px ${SANS}`;
       ctx.fillText('ORDER BOOK NOW', xNowPos + 8, mainTop + 15);
     }
     ctx.strokeStyle = C.line2; ctx.setLineDash([2, 4]);
@@ -246,7 +246,7 @@ export const scene = {
     for (const b of trades) {
       if (b.usd < 1e6) continue;
       const r = Math.min(22, 4 + Math.sqrt(b.usd / 100000) * 3.6);
-      ctx.fillStyle = C.text; ctx.font = `600 11px ${MONO}`; ctx.textAlign = 'center';
+      ctx.fillStyle = C.text; ctx.font = `600 13px ${MONO}`; ctx.textAlign = 'center';
       ctx.fillText(fmt.big(b.usd), xOf(b.t), yOf(b.price) - r - 5);
       ctx.textAlign = 'left';
     }
@@ -262,13 +262,13 @@ export const scene = {
     ctx.beginPath(); ctx.moveTo(L, Math.round(yP) + 0.5); ctx.lineTo(plotR, Math.round(yP) + 0.5); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = upNow ? C.up : C.down;
     ctx.fillRect(plotR + 2, yP - 13, R - 4, 26);
-    ctx.fillStyle = '#0b0a08'; ctx.font = `700 13px ${MONO}`; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#0b0a08'; ctx.font = `700 15px ${MONO}`; ctx.textBaseline = 'middle';
     ctx.fillText(fmt.num(price, price > 1000 ? 1 : 2), plotR + 7, yP);
     if (vwap) {
       const yv = yOf(vwap);
       if (Math.abs(yv - yP) > 24 && yv > mainTop && yv < mainBot) {
         ctx.fillStyle = 'rgba(255,214,120,0.9)'; ctx.fillRect(plotR + 2, yv - 10, R - 4, 20);
-        ctx.fillStyle = '#0b0a08'; ctx.font = `600 11px ${MONO}`;
+        ctx.fillStyle = '#0b0a08'; ctx.font = `600 13px ${MONO}`;
         ctx.fillText('VWAP', plotR + 7, yv);
       }
     }
@@ -299,18 +299,18 @@ export const scene = {
       ctx.beginPath();
       pts.forEach(([x, v], i) => { const y = mid - (v / cmax) * half; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
       ctx.strokeStyle = C.amber; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.fillStyle = C.muted; ctx.font = `500 11px ${SANS}`;
+      ctx.fillStyle = C.muted; ctx.font = `500 13px ${SANS}`;
       ctx.fillText('BUY vs SELL PRESSURE (CVD)  ·  bar up = more market buying in that candle, bar down = more selling  ·  line = running total', L + 8, cvdTop + 14);
-      ctx.fillStyle = cum >= 0 ? C.up : C.down; ctx.font = `600 13px ${MONO}`; ctx.textBaseline = 'middle';
+      ctx.fillStyle = cum >= 0 ? C.up : C.down; ctx.font = `600 15px ${MONO}`; ctx.textBaseline = 'middle';
       ctx.fillText(fmt.big(cum).replace('$-', '-$'), plotR + 7, mid);
       ctx.textBaseline = 'alphabetic';
     }
 
     // legend
-    ctx.font = `500 12px ${SANS}`;
+    ctx.font = `500 14px ${SANS}`;
     const items = [['heat', 'Limit orders waiting (brighter = bigger)'], ['bubble', 'Big market orders ≥ $100K'], ['vwap', 'VWAP']];
-    let lx = L + 10; const ly = mainTop + 18;
-    ctx.fillStyle = 'rgba(11,10,8,0.75)'; ctx.fillRect(L + 4, mainTop + 4, 560, 24);
+    let lx = L + 10; const ly = mainTop + 22;
+    ctx.fillStyle = 'rgba(11,10,8,0.78)'; ctx.fillRect(L + 4, mainTop + 4, 660, 28);
     for (const [k, label] of items) {
       if (k === 'heat') {
         const g = ctx.createLinearGradient(lx, 0, lx + 26, 0);

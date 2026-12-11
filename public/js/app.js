@@ -7,9 +7,15 @@ import { scene as cycles } from './scenes/cycles.js';
 import { scene as drawdown } from './scenes/drawdown.js';
 import { scene as risk } from './scenes/risk.js';
 import { scene as monthly } from './scenes/monthly.js';
+import { scene as footprint } from './scenes/footprint.js';
+import { cyclesStack, drawdownStack } from './scenes/stack.js';
 
-const SCENES = { now, market, cycles, drawdown, risk, monthly };
-const SCENE_NAMES = { now: 'Live chart', market: 'Market heatmap', cycles: 'Cycle comparison', drawdown: 'Bear markets compared', risk: 'Cycle risk', monthly: 'Monthly returns' };
+const SCENES = { now, market, footprint, cycles, cyclesStack, drawdown, drawdownStack, risk, monthly };
+const SCENE_NAMES = {
+  now: 'Live chart', market: 'Market heatmap', footprint: 'Market footprint', cycles: 'Cycle comparison',
+  cyclesStack: 'Cycles one by one', drawdown: 'Bear markets compared', drawdownStack: 'Bear markets one by one',
+  risk: 'Cycle risk', monthly: 'Monthly returns',
+};
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
@@ -117,10 +123,22 @@ function clock(nowTs) {
 }
 
 // ---------- rotation helper ----------
+// An item is { id, seconds } or { ids: [a, b], seconds }: with ids, the
+// slot shows a on one full loop, b on the next, and so on.
 function rotation(list, onSwitch) {
-  const r = { list, i: 0, start: performance.now(), onSwitch };
+  const r = { list, i: 0, loop: 0, start: performance.now(), onSwitch };
   r.current = () => r.list[r.i];
-  r.go = (i) => { r.i = ((i % r.list.length) + r.list.length) % r.list.length; r.start = performance.now(); r.onSwitch(r.current(), r.i); };
+  r.resolve = (item, loop = r.loop) => (item?.ids ? item.ids[loop % item.ids.length] : item?.id);
+  r.go = (i) => {
+    if (i >= r.list.length) r.loop++;
+    r.i = ((i % r.list.length) + r.list.length) % r.list.length;
+    r.start = performance.now();
+    r.onSwitch(r.current(), r.i);
+  };
+  r.next = () => {
+    const wraps = r.i + 1 >= r.list.length;
+    return r.resolve(r.list[(r.i + 1) % r.list.length], r.loop + (wraps ? 1 : 0));
+  };
   r.tick = (t) => { const cur = r.current(); if (cur && t - r.start >= cur.seconds * 1000) r.go(r.i + 1); };
   r.progress = (t) => { const cur = r.current(); return cur ? Math.min(1, (t - r.start) / (cur.seconds * 1000)) : 0; };
   return r;
@@ -137,7 +155,7 @@ for (const id of Object.keys(SCENES)) {
 let activeScene = null; let prevScene = null; let prevUntil = 0; let sceneShownAt = 0;
 
 function showScene(item) {
-  const id = item.id;
+  const id = mainRot ? mainRot.resolve(item) : item.id;
   if (activeScene && activeScene !== id) { prevScene = activeScene; prevUntil = performance.now() + 800; }
   for (const [k, c] of Object.entries(sceneCanvas)) c.classList.toggle('hidden', k !== id);
   activeScene = id;
@@ -166,7 +184,10 @@ function showPanel(item, i) {
 
 function setupRotations() {
   const cfg = store.config || {};
-  const scenes = (cfg.mainScenes || [{ id: 'now', seconds: 150 }]).filter((s) => SCENES[s.id]);
+  const scenes = (cfg.mainScenes || [{ id: 'now', seconds: 150 }])
+    .map((s) => (Array.isArray(s.id) ? { ...s, ids: s.id } : s))
+    .map((s) => (s.ids ? { ...s, ids: s.ids.filter((x) => SCENES[x]) } : s))
+    .filter((s) => (s.ids ? s.ids.length : SCENES[s.id]));
   const panels = (cfg.sidePanels || []).filter((p) => PANELS[p.id]);
   mainRot = rotation(scenes, showScene);
   sideRot = rotation(panels, showPanel);
@@ -229,8 +250,12 @@ onChange((keys) => {
     if (c.action === 'next-scene') mainRot?.go(mainRot.i + 1);
     if (c.action === 'next-panel') sideRot?.go(sideRot.i + 1);
     if (c.action === 'scene' && mainRot) {
-      const i = mainRot.list.findIndex((s) => s.id === c.id);
-      if (i >= 0) mainRot.go(i);
+      const i = mainRot.list.findIndex((s) => s.id === c.id || s.ids?.includes(c.id));
+      if (i >= 0) {
+        const item = mainRot.list[i];
+        if (item.ids) mainRot.loop = item.ids.indexOf(c.id);
+        mainRot.go(i);
+      }
     }
     if (c.action === 'panel' && sideRot) {
       const i = sideRot.list.findIndex((s) => s.id === c.id);
@@ -253,8 +278,8 @@ function loop(t) {
 
   mainRot.tick(t); sideRot.tick(t);
   $('scene-progress').style.width = `${mainRot.progress(t) * 100}%`;
-  const next = mainRot.list[(mainRot.i + 1) % mainRot.list.length];
-  $('scene-next').textContent = next && mainRot.list.length > 1 ? SCENE_NAMES[next.id] || next.id : '--';
+  const nextId = mainRot.next();
+  $('scene-next').textContent = nextId && mainRot.list.length > 1 ? SCENE_NAMES[nextId] || nextId : '--';
   const dots = $('panel-dots').children;
   if (dots[sideRot.i]) dots[sideRot.i].firstChild.style.width = `${sideRot.progress(t) * 100}%`;
 

@@ -28,7 +28,7 @@ export const scene = {
       const a0 = Math.PI + (i / segs) * Math.PI; const a1 = Math.PI + ((i + 1) / segs) * Math.PI + 0.01;
       ctx.beginPath(); ctx.arc(gx, gy, rad, a0, a1); ctx.strokeStyle = riskColor(i / segs); ctx.lineWidth = 26; ctx.stroke();
     }
-    ctx.fillStyle = C.dim; ctx.font = `500 12px ${MONO}`; ctx.textAlign = 'center';
+    ctx.fillStyle = C.dim; ctx.font = `500 14px ${MONO}`; ctx.textAlign = 'center';
     [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
       const a = Math.PI + t * Math.PI;
       ctx.fillText(t.toFixed(2), gx + Math.cos(a) * (rad + 30), gy + Math.sin(a) * (rad + 30) + 4);
@@ -43,7 +43,7 @@ export const scene = {
     ctx.fillText(v.toFixed(2), gx, gy + 62);
     ctx.fillStyle = C.text; ctx.font = `600 20px ${SANS}`;
     ctx.fillText(zone(r.value), gx, gy + 92);
-    ctx.font = `500 13px ${SANS}`; ctx.fillStyle = C.muted;
+    ctx.font = `500 15px ${SANS}`; ctx.fillStyle = C.muted;
     const wk = r.weekAgo != null ? `a week ago ${r.weekAgo.toFixed(2)}` : '';
     const mo = r.monthAgo != null ? `a month ago ${r.monthAgo.toFixed(2)}` : '';
     ctx.fillText([wk, mo].filter(Boolean).join('  ·  '), gx, gy + 116);
@@ -54,8 +54,8 @@ export const scene = {
     comps.forEach((c, i) => {
       const y = gy + 160 + i * 62;
       const x = 34; const bw = 392;
-      ctx.fillStyle = C.text; ctx.font = `600 14px ${SANS}`; ctx.fillText(c.label, x, y);
-      ctx.fillStyle = C.muted; ctx.font = `500 13px ${MONO}`; ctx.textAlign = 'right';
+      ctx.fillStyle = C.text; ctx.font = `600 16px ${SANS}`; ctx.fillText(c.label, x, y);
+      ctx.fillStyle = C.muted; ctx.font = `500 15px ${MONO}`; ctx.textAlign = 'right';
       ctx.fillText(c.ratio != null ? `${c.ratio.toFixed(2)}x  ·  ${Math.round((c.pct ?? 0) * 100)}th pct` : 'n/a', x + bw, y); ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(255,255,255,0.06)'; roundRect(ctx, x, y + 10, bw, 10, 5); ctx.fill();
       const p = clamp((c.pct ?? 0) * easeOut((age - 600 - i * 200) / 900), 0, 1);
@@ -72,7 +72,7 @@ export const scene = {
     const xOf = (t) => L + ((t - t0) / (t1 - t0)) * (R - L);
     const yOf = (p) => B - ((Math.log10(p) - lMin) / (lMax - lMin)) * (B - T);
 
-    ctx.font = `500 12px ${MONO}`; ctx.textBaseline = 'middle';
+    ctx.font = `500 14px ${MONO}`; ctx.textBaseline = 'middle';
     for (const p of [1, 10, 100, 1000, 10000, 100000, 1000000]) {
       const lp = Math.log10(p); if (lp < lMin || lp > lMax) continue;
       const y = Math.round(yOf(p)) + 0.5;
@@ -101,12 +101,12 @@ export const scene = {
       const pulse = 1 + 0.5 * Math.sin(now / 250);
       ctx.fillStyle = riskColor(last[2]); ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
       ctx.strokeStyle = riskColor(last[2]); ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(x, y, 6 + pulse * 6, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
-      ctx.fillStyle = C.text; ctx.font = `600 13px ${SANS}`; ctx.textAlign = 'right';
+      ctx.fillStyle = C.text; ctx.font = `600 15px ${SANS}`; ctx.textAlign = 'right';
       ctx.fillText(`${fmt.usd(last[1])} · risk ${last[2].toFixed(2)}`, x - 14, y - 14); ctx.textAlign = 'left';
     }
     // colour scale
     const sy = T - 16;
-    ctx.fillStyle = C.dim; ctx.font = `500 11px ${SANS}`;
+    ctx.fillStyle = C.dim; ctx.font = `500 13px ${SANS}`;
     ctx.fillText('cheap', L, sy + 8);
     const sx = L + 40;
     for (let i = 0; i < 100; i++) { ctx.fillStyle = riskColor(i / 100); ctx.fillRect(sx + i * 1.8, sy, 2, 8); }
@@ -114,7 +114,7 @@ export const scene = {
     ctx.fillText('hot', sx + 186, sy + 8);
     ctx.fillText('BTC price, log scale, coloured by the risk score', sx + 230, sy + 8);
 
-    ctx.fillStyle = C.dim; ctx.font = `500 11px ${SANS}`;
+    ctx.fillStyle = C.dim; ctx.font = `500 13px ${SANS}`;
     ctx.fillText('Our own model from price data. Not on-chain data and not financial advice.', 34, h - 8);
   },
 };

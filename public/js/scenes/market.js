@@ -60,13 +60,13 @@ export const scene = {
     ];
     let x = L;
     for (const [label, val, chg] of stats) {
-      ctx.fillStyle = C.dim; ctx.font = `500 11px ${SANS}`;
+      ctx.fillStyle = C.dim; ctx.font = `500 13px ${SANS}`;
       ctx.fillText(label.toUpperCase(), x, T + 14);
-      ctx.fillStyle = C.text; ctx.font = `600 21px ${MONO}`;
+      ctx.fillStyle = C.text; ctx.font = `600 25px ${MONO}`;
       ctx.fillText(val, x, T + 40);
       let wv = ctx.measureText(val).width;
       if (chg != null) {
-        ctx.fillStyle = chg >= 0 ? C.up : C.down; ctx.font = `600 14px ${MONO}`;
+        ctx.fillStyle = chg >= 0 ? C.up : C.down; ctx.font = `600 16px ${MONO}`;
         ctx.fillText(fmt.pct(chg, 1), x + wv + 8, T + 40);
         wv += 70;
       }
@@ -74,7 +74,7 @@ export const scene = {
     }
     // breadth bar
     const bw = 300; const bx = R - bw;
-    ctx.fillStyle = C.dim; ctx.font = `500 11px ${SANS}`;
+    ctx.fillStyle = C.dim; ctx.font = `500 13px ${SANS}`;
     ctx.fillText(`BREADTH · ${upCount} OF ${m.coins.length} UP TODAY`, bx, T + 14);
     const frac = upCount / m.coins.length;
     ctx.fillStyle = 'rgba(47,211,176,0.8)'; roundRect(ctx, bx, T + 26, bw * frac, 14, 3); ctx.fill();
@@ -100,7 +100,7 @@ export const scene = {
       roundRect(ctx, cx - sw / 2, cy - sh / 2, sw, sh, 5); ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1; ctx.stroke();
       if (rw > 44 && rh > 30) {
-        const fs = clamp(Math.min(rw / 3.6, rh / 3.1), 11, 54);
+        const fs = clamp(Math.min(rw / 3.4, rh / 2.9), 13, 60);
         ctx.fillStyle = '#fff7ea'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = `700 ${fs}px ${SANS}`;
         const showPrice = rh > fs * 3.2 && rw > 90;
@@ -120,7 +120,7 @@ export const scene = {
     });
 
     // scale + credit
-    ctx.font = `500 11px ${SANS}`; ctx.fillStyle = C.dim;
+    ctx.font = `500 13px ${SANS}`; ctx.fillStyle = C.dim;
     ctx.fillText('Data: CoinGecko', R - 92, h - 7);
     const sy = h - 16;
     ctx.fillText('-8%', L, h - 7);
