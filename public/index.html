@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Crypto Live Terminal</title>
+  <meta name="viewport" content="width=1920">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/screen.css">
+</head>
+<body>
+  <div id="frame">
+    <header id="topbar">
+      <div class="brand">
+        <div class="live"><span class="dot"></span>LIVE</div>
+        <div class="brand-title" id="brand-title">BTC Live Terminal</div>
+        <div class="brand-pair" id="brand-pair">BTC/USDT · Binance spot</div>
+      </div>
+      <div class="price-block">
+        <div class="odometer" id="price"></div>
+        <div class="price-sub">
+          <span id="chg24" class="chip">--</span>
+          <span class="muted">24h</span>
+        </div>
+      </div>
+      <div class="range-block">
+        <div class="label">24h range</div>
+        <div class="range-bar"><div class="range-fill" id="range-fill"></div><div class="range-mark" id="range-mark"></div></div>
+        <div class="range-ends"><span id="range-lo">--</span><span id="range-hi">--</span></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="clock">
+        <div id="clock-time">--:--:--</div>
+        <div class="muted" id="clock-date">--</div>
+      </div>
+    </header>
+
+    <main id="main" class="card">
+      <div class="scene-head">
+        <div>
+          <div class="scene-title" id="scene-title">--</div>
+          <div class="scene-sub" id="scene-sub"></div>
+        </div>
+        <div class="scene-next"><span class="muted">Next</span> <span id="scene-next">--</span></div>
+        <div class="progress"><div id="scene-progress"></div></div>
+      </div>
+      <div id="scene-host"></div>
+    </main>
+
+    <aside id="side" class="card">
+      <div class="panel-head">
+        <div class="panel-title" id="panel-title">--</div>
+        <div class="panel-dots" id="panel-dots"></div>
+      </div>
+      <div id="panel-host"></div>
+    </aside>
+
+    <section id="strip" class="card">
+      <div class="strip-label">Coming up</div>
+      <div class="strip-items" id="strip-items"></div>
+    </section>
+
+    <section id="chatbox" class="card">
+      <div class="chat-head"><span>Ask the bot in chat</span><span class="cmds">!price  !fng  !fomc  !cycle  !help</span></div>
+      <div id="chat-items"></div>
+    </section>
+
+    <footer id="ticker">
+      <div class="ticker-label">News</div>
+      <div class="ticker-track"><div class="ticker-move" id="ticker-move"></div></div>
+      <div class="credits" id="credits">Data: Binance · Hyperliquid · CoinGecko · alternative.me · mempool.space</div>
+    </footer>
+
+    <div id="demo-badge" hidden>DEMO DATA — NOT REAL PRICES</div>
+    <div id="offline" hidden>Reconnecting to data engine…</div>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

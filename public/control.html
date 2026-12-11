@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Control · Crypto Live Terminal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #14120e; color: #f1e9d8; max-width: 760px; margin: 30px auto; padding: 0 16px; }
+    h1 { font-size: 22px; } h2 { font-size: 16px; margin-top: 28px; color: #ffb547; }
+    button, input { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid #3a3226; background: #1b1813; color: inherit; }
+    button { cursor: pointer; margin: 4px 6px 4px 0; } button:hover { border-color: #ffb547; }
+    input { width: 100%; box-sizing: border-box; margin-top: 6px; }
+    #answer { margin-top: 10px; padding: 12px; border-radius: 8px; background: #0b0a08; min-height: 22px; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; } td { padding: 5px 8px; border-bottom: 1px solid #2b251d; }
+    .ok { color: #2fd3b0; } .down { color: #ff5a3c; } .off { color: #a3967f; }
+  </style>
+</head>
+<body>
+  <h1>Crypto Live Terminal · control</h1>
+  <p>Changes here show on every open screen, including OBS.</p>
+
+  <h2>Main stage</h2>
+  <button onclick="ctl('next-scene')">Next scene</button>
+  <span id="scenes"></span>
+
+  <h2>Side panel</h2>
+  <button onclick="ctl('next-panel')">Next panel</button>
+  <span id="panels"></span>
+
+  <h2>Test the chat bot</h2>
+  <form onsubmit="ask(event)">
+    <input id="q" placeholder="what is the fear and greed index?" autocomplete="off">
+  </form>
+  <div id="answer"></div>
+
+  <h2>Data sources</h2>
+  <table id="sources"></table>
+
+  <script>
+    const SC = ['now', 'market', 'cycles', 'drawdown', 'risk', 'monthly'];
+    const PN = ['bigpicture', 'orderflow', 'events', 'news'];
+    document.getElementById('scenes').innerHTML = SC.map((s) => `<button onclick="ctl('scene','${s}')">${s}</button>`).join('');
+    document.getElementById('panels').innerHTML = PN.map((s) => `<button onclick="ctl('panel','${s}')">${s}</button>`).join('');
+    function ctl(action, id) {
+      fetch('/api/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, id }) });
+    }
+    async function ask(e) {
+      e.preventDefault();
+      const text = document.getElementById('q').value;
+      const r = await fetch('/api/chat/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: 'you', text }) }).then((r) => r.json());
+      document.getElementById('answer').textContent = r.answer || '(no answer: start with ! or ask a question, e.g. "!fng" or "what is the price?")';
+    }
+    async function sources() {
+      const s = await fetch('/api/state').then((r) => r.json());
+      const rows = Object.entries(s.meta.sources || {}).map(([k, v]) => `<tr><td>${k}</td><td class="${v.status}">${v.status}</td><td>${v.detail || ''}</td><td>${new Date(v.ts).toLocaleTimeString()}</td></tr>`);
+      document.getElementById('sources').innerHTML = rows.join('') || '<tr><td>Starting…</td></tr>';
+    }
+    sources(); setInterval(sources, 5000);
+  </script>
+</body>
+</html>

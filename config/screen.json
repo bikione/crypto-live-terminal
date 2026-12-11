@@ -1,0 +1,50 @@
+{
+  "title": "BTC Live Terminal",
+  "symbol": "BTCUSDT",
+  "displayPair": "BTC/USDT",
+  "displayTimeZone": "America/New_York",
+  "displayTimeZoneLabel": "ET",
+
+  "mainScenes": [
+    { "id": "now",      "seconds": 150 },
+    { "id": "market",   "seconds": 60 },
+    { "id": "now",      "seconds": 150 },
+    { "id": "cycles",   "seconds": 40 },
+    { "id": "drawdown", "seconds": 30 },
+    { "id": "now",      "seconds": 150 },
+    { "id": "risk",     "seconds": 40 },
+    { "id": "monthly",  "seconds": 30 }
+  ],
+
+  "sidePanels": [
+    { "id": "bigpicture", "seconds": 60 },
+    { "id": "orderflow",  "seconds": 60 },
+    { "id": "events",     "seconds": 150 },
+    { "id": "news",       "seconds": 60 }
+  ],
+
+  "nowChart": {
+    "candleMinutes": 120,
+    "heatmapBinUsd": 10,
+    "heatmapRangePct": 1.2,
+    "heatmapSampleSeconds": 10,
+    "bigTradeUsd": 100000
+  },
+
+  "cycles": {
+    "comment": "Cycle lows used to line up the cycles. Each date is a hint: the real lowest close within 60 days of it is used. The current cycle starts at the lowest close after the latest all-time high.",
+    "lows": [
+      { "date": "2011-11-18", "label": "2010–2013" },
+      { "date": "2015-01-14", "label": "2014–2017" },
+      { "date": "2018-12-15", "label": "2018–2021" },
+      { "date": "2022-11-21", "label": "2022–2025" }
+    ],
+    "currentLabel": "2026–2029",
+    "maxDays": 1500
+  },
+
+  "chat": {
+    "userCooldownSeconds": 30,
+    "maxOnScreen": 4
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "crypto-live-terminal",
+  "version": "0.1.0",
+  "description": "Custom crypto live-stream screen: live chart, liquidity heatmap, order flow, market heatmap, cycles, events and a chat bot",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "demo": "node server/index.js --demo"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^5.3.0",
+    "ws": "^8.23.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "private": true
+}

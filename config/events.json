@@ -1,0 +1,34 @@
+{
+  "comment": "Scheduled macro events. Times are local to the given time zone. Sources: federalreserve.gov FOMC calendar (revised Nov 12 2026) and bls.gov 2027 release schedule. Months BLS had not confirmed when this file was written are left out - add them from https://www.bls.gov/schedule/ when you update it. Crypto options expiries and the halving are calculated automatically.",
+  "timeZone": "America/New_York",
+  "events": [
+    { "date": "2027-01-08", "time": "08:30", "kind": "jobs",  "title": "US jobs report (NFP)", "note": "Employment Situation for Dec 2026" },
+    { "date": "2027-01-13", "time": "08:30", "kind": "cpi",   "title": "US CPI inflation",     "note": "CPI for Dec 2026" },
+    { "date": "2027-01-27", "time": "14:00", "kind": "fomc",  "title": "FOMC rate decision",   "note": "Statement 2:00 pm ET, press conference 2:30 pm ET" },
+    { "date": "2027-02-05", "time": "08:30", "kind": "jobs",  "title": "US jobs report (NFP)", "note": "Employment Situation for Jan 2027" },
+    { "date": "2027-02-11", "time": "08:30", "kind": "cpi",   "title": "US CPI inflation",     "note": "CPI for Jan 2027" },
+    { "date": "2027-03-10", "time": "08:30", "kind": "cpi",   "title": "US CPI inflation",     "note": "CPI for Feb 2027" },
+    { "date": "2027-03-17", "time": "14:00", "kind": "fomc",  "title": "FOMC rate decision",   "note": "Statement 2:00 pm ET, press conference 2:30 pm ET" },
+    { "date": "2027-04-02", "time": "08:30", "kind": "jobs",  "title": "US jobs report (NFP)", "note": "Employment Situation for Mar 2027" },
+    { "date": "2027-04-13", "time": "08:30", "kind": "cpi",   "title": "US CPI inflation",     "note": "CPI for Mar 2027" },
+    { "date": "2027-04-28", "time": "14:00", "kind": "fomc",  "title": "FOMC rate decision",   "note": "Statement 2:00 pm ET" },
+    { "date": "2027-05-07", "time": "08:30", "kind": "jobs",  "title": "US jobs report (NFP)", "note": "Employment Situation for Apr 2027" },
+    { "date": "2027-05-12", "time": "08:30", "kind": "cpi",   "title": "US CPI inflation",     "note": "CPI for Apr 2027" },
+    { "date": "2027-06-04", "time": "08:30", "kind": "jobs",  "title": "US jobs report (NFP)", "note": "Employment Situation for May 2027" },
+    { "date": "2027-06-09", "time": "14:00", "kind": "fomc",  "title": "FOMC rate decision",   "note": "Statement 2:00 pm ET" },
+    { "date": "2027-07-02", "time": "08:30", "kind": "jobs",  "title": "US jobs report (NFP)", "note": "Employment Situation for Jun 2027" },
+    { "date": "2027-07-14", "time": "08:30", "kind": "cpi",   "title": "US CPI inflation",     "note": "CPI for Jun 2027" },
+    { "date": "2027-07-28", "time": "14:00", "kind": "fomc",  "title": "FOMC rate decision",   "note": "Statement 2:00 pm ET" },
+    { "date": "2027-08-06", "time": "08:30", "kind": "jobs",  "title": "US jobs report (NFP)", "note": "Employment Situation for Jul 2027" },
+    { "date": "2027-09-15", "time": "14:00", "kind": "fomc",  "title": "FOMC rate decision",   "note": "Statement 2:00 pm ET" },
+    { "date": "2027-10-27", "time": "14:00", "kind": "fomc",  "title": "FOMC strategy meeting", "note": "No rate decision at this meeting" },
+    { "date": "2027-11-10", "time": "08:30", "kind": "cpi",   "title": "US CPI inflation",     "note": "CPI for Oct 2027" },
+    { "date": "2027-11-17", "time": "14:00", "kind": "fomc",  "title": "FOMC rate decision",   "note": "Statement 2:00 pm ET" },
+    { "date": "2027-12-03", "time": "08:30", "kind": "jobs",  "title": "US jobs report (NFP)", "note": "Employment Situation for Nov 2027" },
+    { "date": "2027-12-10", "time": "08:30", "kind": "cpi",   "title": "US CPI inflation",     "note": "CPI for Nov 2027" },
+    { "date": "2028-01-26", "time": "14:00", "kind": "fomc",  "title": "FOMC rate decision",   "note": "Statement 2:00 pm ET" }
+  ],
+  "custom": [
+    { "comment": "Add your own crypto events here, for example a token unlock or an ETF deadline. Same format as above, kind can be anything (crypto, unlock, etf...)." }
+  ]
+}
