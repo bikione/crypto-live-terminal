@@ -38,9 +38,12 @@ function nextEvent(kinds) {
 }
 
 function eventAnswer(kinds, name) {
+  // state.events only keeps events from today onward, so a past one here happened today
+  const today = state.events.find((e) => e.ts <= Date.now() && kinds.includes(e.kind));
   const e = nextEvent(kinds);
-  if (!e) return `No upcoming ${name} on the calendar yet.`;
-  return `Next ${e.title}: ${whenEt(e.ts)}, in ${countdown(e.ts)}.${e.note ? ' ' + e.note + '.' : ''}`;
+  const head = today ? `${today.title} happened today (${whenEt(today.ts)}). ` : '';
+  if (!e) return head || `No upcoming ${name} on the calendar yet.`;
+  return `${head}Next ${e.title}: ${whenEt(e.ts)}, in ${countdown(e.ts)}.${!today && e.note ? ' ' + e.note + '.' : ''}`;
 }
 
 function coinPrice(sym) {
@@ -162,6 +165,7 @@ function handle(user, text, opts = {}) {
   const a = answer(text);
   if (!a) return null;
   lastAsked.set(key, now);
+  if (lastAsked.size > 2000) for (const [k, t] of lastAsked) if (now - t > 3600000) lastAsked.delete(k);
   const out = a.length > 195 ? a.slice(0, 192) + '...' : a;
   state.chat.recent.unshift({ user: user || 'viewer', q: text.slice(0, 80), a: out, t: now });
   state.chat.recent.length = Math.min(state.chat.recent.length, 10);

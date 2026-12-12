@@ -5,9 +5,9 @@ import { store } from './store.js';
 
 // ---------- big picture ----------
 const TFS = [
-  { tf: '4h', name: '4 hour', span: 90, desc: 'last 15 days', lines: [['ema', 20, C.amber], ['ema', 50, '#e6d6b2']], trend: ['EMA 50', 'ema', 50] },
-  { tf: '1d', name: 'Daily', span: 150, desc: 'last 5 months', lines: [['sma', 50, C.amber], ['sma', 200, '#e6d6b2']], trend: ['200-day', 'sma', 200] },
-  { tf: '1w', name: 'Weekly', span: 156, desc: 'last 3 years', lines: [['sma', 50, C.amber], ['sma', 200, '#e6d6b2']], trend: ['200-week', 'sma', 200] },
+  { tf: '4h', name: '4 hour', span: 90, desc: 'last 15 days', lines: [['ema', 20, C.amber], ['ema', 50, C.series[3]]], trend: ['EMA 50', 'ema', 50] },
+  { tf: '1d', name: 'Daily', span: 150, desc: 'last 5 months', lines: [['sma', 50, C.amber], ['sma', 200, C.series[3]]], trend: ['200-day', 'sma', 200] },
+  { tf: '1w', name: 'Weekly', span: 156, desc: 'last 3 years', lines: [['sma', 50, C.amber], ['sma', 200, C.series[3]]], trend: ['200-week', 'sma', 200] },
 ];
 
 function miniChart(canvas, spec) {
@@ -53,7 +53,7 @@ function miniChart(canvas, spec) {
   const y = yOf(last);
   ctx.fillStyle = last >= view[0][1] ? C.up : C.down;
   ctx.fillRect(R + 2, y - 9, 60, 18);
-  ctx.fillStyle = '#0b0a08'; ctx.font = `700 11px ${MONO}`; ctx.fillText(fmt.num(last, 0), R + 6, y + 4);
+  ctx.fillStyle = C.bg; ctx.font = `700 11px ${MONO}`; ctx.fillText(fmt.num(last, 0), R + 6, y + 4);
   const [tName, tk, tn] = spec.trend;
   const tv = tk === 'ema' ? ema(closes, tn) : sma(closes, tn);
   const ref = tv[tv.length - 1];
@@ -109,7 +109,7 @@ function cvdChart(canvas) {
   ctx.beginPath(); ctx.moveTo(xOf(0), mid);
   pts.forEach((v, i) => ctx.lineTo(xOf(i), yOf(v)));
   ctx.lineTo(xOf(pts.length - 1), mid); ctx.closePath();
-  ctx.fillStyle = cum >= 0 ? 'rgba(47,211,176,0.18)' : 'rgba(255,90,60,0.18)'; ctx.fill();
+  ctx.fillStyle = cum >= 0 ? `rgba(${C.rgb.up},0.18)` : `rgba(${C.rgb.down},0.18)`; ctx.fill();
   ctx.beginPath(); pts.forEach((v, i) => (i ? ctx.lineTo(xOf(i), yOf(v)) : ctx.moveTo(xOf(i), yOf(v))));
   ctx.strokeStyle = cum >= 0 ? C.up : C.down; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = C.muted; ctx.font = `600 12px ${SANS}`;
@@ -155,6 +155,7 @@ const orderflow = {
         const id = t.t + t.side + t.usd;
         const row = el('div', 'tape-row' + (this.seen.has(id) ? '' : ' new'));
         this.seen.add(id);
+        if (this.seen.size > 500) this.seen = new Set([...this.seen].slice(-200));
         row.innerHTML = `<span class="side ${t.side === 'buy' ? 'up' : 'down'}">${t.side === 'buy' ? 'BUY' : 'SELL'}</span>
           <span>${fmt.big(t.usd)}</span><span class="muted">${fmt.num(t.qty, 2)} BTC</span><span style="text-align:right">${fmt.num(t.price, 0)}</span>`;
         tape.append(row);
@@ -181,9 +182,11 @@ const events = {
     host.append(this.el);
   },
   draw(now) {
-    const list = (store.state?.events || []).filter((e) => e.ts > now - 3600000);
-    if (!list.length) { this.el.innerHTML = '<div class="muted">No events loaded.</div>'; return; }
-    const [first, ...rest] = list;
+    const all = store.state?.events || [];
+    const done = all.filter((e) => e.ts <= now);        // happened today
+    const upcoming = all.filter((e) => e.ts > now);
+    if (!upcoming.length && !done.length) { this.el.innerHTML = '<div class="muted">No events loaded.</div>'; return; }
+    const [first, ...rest] = upcoming.length ? upcoming : done;
     const cd = fmt.countdown(first.ts, now);
     const p2 = (x) => String(x).padStart(2, '0');
     const live = first.ts <= now;
@@ -195,7 +198,11 @@ const events = {
         <div class="cd">${live ? 'Happening now' : `${cd.d}<small>d</small>${p2(cd.h)}<small>h</small>${p2(cd.m)}<small>m</small>${p2(cd.s)}<small>s</small>`}</div>
         ${first.note ? `<div class="note">${esc(first.note)}</div>` : ''}
       </div>
-      ${rest.slice(0, 7).map((e) => `
+      ${done.slice(0, 2).map((e) => `
+        <div class="ev-row"><span class="kind ${e.kind}">${kindLabel(e.kind)}</span>
+          <div><div class="t">${esc(e.title)}</div><div class="w">${fmt.dateEt(e.ts)}</div></div>
+          <div class="c done">Happened today</div></div>`).join('')}
+      ${rest.slice(0, 7 - Math.min(2, done.length)).map((e) => `
         <div class="ev-row"><span class="kind ${e.kind}">${kindLabel(e.kind)}</span>
           <div><div class="t">${esc(e.title)}</div><div class="w">${fmt.dateEt(e.ts)}</div></div>
           <div class="c">${fmt.countdownText(e.ts, now)}</div></div>`).join('')}`;

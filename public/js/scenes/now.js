@@ -6,14 +6,7 @@ import { store } from '../store.js';
 
 // Quiet steel-blue for normal liquidity; warm colours only for real walls,
 // so the candles stay the brightest thing on the chart.
-const STOPS = [
-  [0.0, 20, 30, 44, 0],
-  [0.25, 28, 48, 72, 0.28],
-  [0.5, 40, 72, 104, 0.42],
-  [0.72, 70, 104, 138, 0.55],
-  [0.86, 176, 132, 72, 0.68],
-  [1.0, 236, 176, 96, 0.82],
-];
+const STOPS = C.heat;
 const LUT = (() => {
   const lut = new Uint8ClampedArray(256 * 4);
   for (let i = 0; i < 256; i++) {
@@ -31,6 +24,7 @@ const LUT = (() => {
 })();
 
 let heatImg = null;
+const heatBuf = { cv: null, img: null };
 let builtVersion = -1;
 let view = { lo: null, hi: null };
 
@@ -50,10 +44,16 @@ function buildHeat(windowStart) {
   const p97 = sample.length ? sample[Math.floor(sample.length * 0.99)] : 1;
   const floor = sample.length ? sample[Math.floor(sample.length * 0.6)] : 0;
 
-  const cv = heatImg?.canvas && heatImg.canvas.width === W && heatImg.canvas.height === H ? heatImg.canvas : document.createElement('canvas');
-  cv.width = W; cv.height = H;
-  const cx = cv.getContext('2d');
-  const img = cx.createImageData(W, H);
+  // One canvas and one pixel buffer, reused for the whole run (a 24/7 stream
+  // must not allocate a new image every 30 seconds). They only ever grow.
+  if (!heatBuf.cv) heatBuf.cv = document.createElement('canvas');
+  const cv = heatBuf.cv;
+  if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W + 40); cv.height = Math.max(cv.height, H + 60); heatBuf.img = null; }
+  const cx = cv.getContext('2d', { willReadFrequently: false });
+  if (!heatBuf.img || heatBuf.img.width !== W || heatBuf.img.height !== H) heatBuf.img = cx.createImageData(W, H);
+  const img = heatBuf.img;
+  img.data.fill(0);
+  cx.clearRect(0, 0, cv.width, cv.height);
   const d = img.data;
   cols.forEach((c, x) => {
     for (let j = 0; j < c.bins.length; j++) {
@@ -70,7 +70,7 @@ function buildHeat(windowStart) {
   });
   cx.putImageData(img, 0, 0);
   const dt = (cols[cols.length - 1].t - cols[0].t) / Math.max(1, cols.length - 1);
-  heatImg = { canvas: cv, t0: cols[0].t, dt, top: hi, bottom: lo, last: cols[cols.length - 1], p97, bin };
+  heatImg = { canvas: cv, w: W, h: H, t0: cols[0].t, dt, top: hi, bottom: lo, last: cols[cols.length - 1], p97, bin };
 }
 
 export const scene = {
@@ -120,7 +120,7 @@ export const scene = {
     const yOf = (p) => mainTop + ((view.hi - p) / (view.hi - view.lo)) * (mainBot - mainTop);
 
     // frame
-    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillStyle = C.plotBg;
     ctx.fillRect(L, mainTop, plotR - L, mainBot - mainTop);
 
     // heatmap
@@ -130,9 +130,9 @@ export const scene = {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       const x0 = xOf(heatImg.t0);
-      const x1 = xOf(heatImg.t0 + heatImg.dt * heatImg.canvas.width);
+      const x1 = xOf(heatImg.t0 + heatImg.dt * heatImg.w);
       ctx.globalAlpha = 0.85;
-      ctx.drawImage(heatImg.canvas, x0, yOf(heatImg.top), x1 - x0, yOf(heatImg.bottom) - yOf(heatImg.top));
+      ctx.drawImage(heatImg.canvas, 0, 0, heatImg.w, heatImg.h, x0, yOf(heatImg.top), x1 - x0, yOf(heatImg.bottom) - yOf(heatImg.top));
       ctx.globalAlpha = 1;
     }
     ctx.restore();
@@ -162,7 +162,7 @@ export const scene = {
     }
     ctx.textAlign = 'left';
     ctx.fillStyle = C.dim;
-    ctx.fillText(tz, L, h - 8);
+    ctx.fillText(tz, plotR + 10, h - 8);
 
     // order book profile right of "now"
     if (heatImg?.last) {
@@ -176,10 +176,10 @@ export const scene = {
         if (pLo + bin < view.lo || pLo > view.hi) continue;
         const y0 = yOf(pLo + bin); const y1 = yOf(pLo);
         const len = Math.sqrt(q / maxQ) * (profileW - 14);
-        ctx.fillStyle = pLo >= mid ? 'rgba(255,90,60,0.55)' : 'rgba(47,211,176,0.5)';
+        ctx.fillStyle = pLo >= mid ? `rgba(${C.rgb.down},0.55)` : `rgba(${C.rgb.up},0.5)`;
         ctx.fillRect(xNowPos + 6, y0, len, Math.max(1, y1 - y0 - 0.5));
       }
-      ctx.fillStyle = 'rgba(11,10,8,0.8)'; ctx.fillRect(xNowPos + 2, mainTop + 3, profileW - 6, 18);
+      ctx.fillStyle = `rgba(${C.rgb.bg},0.8)`; ctx.fillRect(xNowPos + 2, mainTop + 3, profileW - 6, 18);
       ctx.fillStyle = C.muted; ctx.font = `600 12px ${SANS}`;
       ctx.fillText('ORDER BOOK NOW', xNowPos + 8, mainTop + 15);
     }
@@ -196,8 +196,8 @@ export const scene = {
       const x = xOf(b.t); const y = yOf(b.price);
       const r = Math.min(22, 4 + Math.sqrt(b.usd / 100000) * 3.6);
       const age = (now - b.t) / 1000;
-      ctx.fillStyle = b.side === 'buy' ? 'rgba(63,240,200,0.12)' : 'rgba(255,90,60,0.13)';
-      ctx.strokeStyle = b.side === 'buy' ? 'rgba(63,240,200,0.7)' : 'rgba(255,90,60,0.7)';
+      ctx.fillStyle = b.side === 'buy' ? `rgba(${C.rgb.up},0.12)` : `rgba(${C.rgb.down},0.13)`;
+      ctx.strokeStyle = b.side === 'buy' ? `rgba(${C.rgb.up},0.7)` : `rgba(${C.rgb.down},0.7)`;
       ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       if (age < 4) {
@@ -209,7 +209,7 @@ export const scene = {
 
     // candles: dark outline first, then bright bodies, so they pop off the heatmap
     const cw = Math.max(3, ((xNowPos - L) / (slots + GAP_SLOTS)) * 0.68);
-    const UP = '#3ff0c8'; const DOWN = '#ff5a3c';
+    const UP = C.up; const DOWN = C.down;
     for (const pass of [0, 1]) {
       for (const c of candles) {
         const x = Math.round(xOf(c[0] + tfMs / 2));
@@ -217,9 +217,9 @@ export const scene = {
         const yo = yOf(c[1]); const yc = yOf(c[4]);
         const top = Math.min(yo, yc); const bh = Math.max(1.5, Math.abs(yc - yo));
         if (pass === 0) {
-          ctx.strokeStyle = 'rgba(8,7,6,0.9)'; ctx.lineWidth = 3;
+          ctx.strokeStyle = `rgba(${C.rgb.bg},0.9)`; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(x + 0.5, yOf(c[2]) - 1); ctx.lineTo(x + 0.5, yOf(c[3]) + 1); ctx.stroke();
-          ctx.fillStyle = 'rgba(8,7,6,0.9)';
+          ctx.fillStyle = `rgba(${C.rgb.bg},0.9)`;
           ctx.fillRect(Math.round(x - cw / 2) - 1, top - 1, Math.round(cw) + 2, bh + 2);
         } else {
           ctx.strokeStyle = up ? UP : DOWN; ctx.lineWidth = 1.2;
@@ -239,7 +239,7 @@ export const scene = {
       const x = xOf(c[0] + tfMs / 2); const y = yOf(pv / vv);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
-    ctx.strokeStyle = 'rgba(255,214,120,0.9)'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = `rgba(${C.rgb.vwap},0.9)`; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
     const vwap = vv ? pv / vv : null;
 
     // $1M+ labels last, on top of everything
@@ -262,20 +262,20 @@ export const scene = {
     ctx.beginPath(); ctx.moveTo(L, Math.round(yP) + 0.5); ctx.lineTo(plotR, Math.round(yP) + 0.5); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = upNow ? C.up : C.down;
     ctx.fillRect(plotR + 2, yP - 13, R - 4, 26);
-    ctx.fillStyle = '#0b0a08'; ctx.font = `700 15px ${MONO}`; ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.bg; ctx.font = `700 15px ${MONO}`; ctx.textBaseline = 'middle';
     ctx.fillText(fmt.num(price, price > 1000 ? 1 : 2), plotR + 7, yP);
     if (vwap) {
       const yv = yOf(vwap);
       if (Math.abs(yv - yP) > 24 && yv > mainTop && yv < mainBot) {
-        ctx.fillStyle = 'rgba(255,214,120,0.9)'; ctx.fillRect(plotR + 2, yv - 10, R - 4, 20);
-        ctx.fillStyle = '#0b0a08'; ctx.font = `600 13px ${MONO}`;
+        ctx.fillStyle = `rgba(${C.rgb.vwap},0.9)`; ctx.fillRect(plotR + 2, yv - 10, R - 4, 20);
+        ctx.fillStyle = C.bg; ctx.font = `600 13px ${MONO}`;
         ctx.fillText('VWAP', plotR + 7, yv);
       }
     }
     ctx.textBaseline = 'alphabetic';
 
     // CVD strip
-    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillStyle = C.plotBg;
     ctx.fillRect(L, cvdTop, plotR - L, cvdBot - cvdTop);
     const groups = new Map();
     for (const c of s.flow?.cvd || []) {
@@ -291,7 +291,7 @@ export const scene = {
       for (const c of cvd) {
         const x = xOf(c[0] + tfMs / 2);
         const bh = (c[1] / maxAbs) * half;
-        ctx.fillStyle = c[1] >= 0 ? 'rgba(47,211,176,0.55)' : 'rgba(255,90,60,0.55)';
+        ctx.fillStyle = c[1] >= 0 ? `rgba(${C.rgb.up},0.55)` : `rgba(${C.rgb.down},0.55)`;
         ctx.fillRect(Math.round(x - cw / 2), bh >= 0 ? mid - bh : mid, Math.round(cw), Math.abs(bh));
       }
       let cum = 0; const pts = cvd.map((c) => { cum += c[1]; return [xOf(c[0] + tfMs / 2), cum]; });
@@ -310,7 +310,7 @@ export const scene = {
     ctx.font = `500 14px ${SANS}`;
     const items = [['heat', 'Limit orders waiting (brighter = bigger)'], ['bubble', 'Big market orders ≥ $100K'], ['vwap', 'VWAP']];
     let lx = L + 10; const ly = mainTop + 22;
-    ctx.fillStyle = 'rgba(11,10,8,0.78)'; ctx.fillRect(L + 4, mainTop + 4, 660, 28);
+    ctx.fillStyle = `rgba(${C.rgb.bg},0.78)`; ctx.fillRect(L + 4, mainTop + 4, 660, 28);
     for (const [k, label] of items) {
       if (k === 'heat') {
         const g = ctx.createLinearGradient(lx, 0, lx + 26, 0);

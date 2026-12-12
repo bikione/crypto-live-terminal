@@ -18,13 +18,12 @@ A custom 1920×1080 screen for a 24/7 crypto live stream. A small Node.js data e
 | `market` | **Heatmap of the top 50 coins**: tile size is market cap, colour is 24h change, plus breadth and dominance |
 | `footprint` | **Market footprint**: the top 50 coins as packed bubbles sized by market cap and coloured by kind of coin (chains, DeFi, memes, AI...). The ring and % show the 24h change, and small coins are labelled with leader lines |
 | `cycles` | **Every Bitcoin cycle lined up from its cycle low** (2010–13, 2014–17, 2018–21, 2022–25 vs 2026–29), log scale, with a same-day comparison. After 12 seconds it zooms into the first days so a young cycle is readable |
-| `cyclesStack` | **Cycles one by one**: the current cycle as a big fan-line chart on top, each past cycle as its own smaller chart below, all on the same day axis, with a "today" line through all of them |
 | `drawdown` | **Bear markets compared**: drop from each cycle top, with the current one drawn as a filled "pit" |
 | `drawdownStack` | **Bear markets one by one**: the same stacked fan-line layout for drops from each top |
 | `risk` | **Cycle risk score** (0 to 1) as a gauge, plus BTC price history coloured by the score |
 | `monthly` | **Monthly returns heatmap** since 2013; tiles flip in row by row |
 
-Default loop: live chart (2.5 min) → market heatmap **or** footprint (1 min) → live chart → cycles **or** cycles one by one → bear markets **or** bear markets one by one → live chart → risk → monthly → repeat. Slots written as `"ids": ["market", "footprint"]` take turns: the first loop shows the first scene, the next loop the second.
+Default loop: live chart (2.5 min) → market heatmap **or** footprint (1 min) → live chart → cycles → bear markets **or** bear markets one by one → live chart → risk → monthly → repeat. Slots written as `"ids": ["market", "footprint"]` take turns: the first loop shows the first scene, the next loop the second.
 
 **Side panel** (rotates): big picture (4h, daily and weekly charts with their trend lines), order flow (buy/sell pressure, CVD, big orders tape, funding/OI), upcoming events (2.5 min, with a live countdown), and news.
 
@@ -34,7 +33,7 @@ Default loop: live chart (2.5 min) → market heatmap **or** footprint (1 min) �
 |---|---|
 | ![Market](docs/market-heatmap.jpg) | ![Cycles](docs/cycles-zoomed.jpg) |
 | ![Bears](docs/bear-markets.jpg) | ![Risk](docs/risk.jpg) |
-| ![Footprint](docs/footprint.jpg) | ![Cycles one by one](docs/cycles-stack.jpg) |
+| ![Footprint](docs/footprint.jpg) | ![Bear markets one by one](docs/bears-stack.jpg) |
 
 ## Run it
 
@@ -111,6 +110,7 @@ Plain questions work too ("what's the fear and greed?", "when is the next fomc?"
 - `nowChart`: candle timeframe (5m), hours shown (8), heatmap bin size ($10), range (±2%), sample rate (30s), big-order threshold ($100K).
 - `cycles.lows`: cycle low dates used to line up the cycles (the real low within 60 days is found automatically). The current cycle starts at the lowest close after the latest all-time high.
 - `displayTimeZone`: the clock and event times (ET by default).
+- `theme`: colour theme. `neon` (default), `ember`, `paper`, `fortune`, `editorial`, `nightowl` or `tokyo`. Reload the screen (or refresh the OBS source) after changing it. To try one without editing the file, add `?theme=tokyo` to the address.
 
 `config/events.json`: macro events. Add your own crypto events under `custom`.
 
@@ -131,6 +131,21 @@ public/
   js/panels.js          side panels
 config/                 screen.json, events.json
 ```
+
+## Running it 24/7 on a rented server
+
+Measured in a 7-minute soak test (demo data, every scene and panel, 1920×1080, 2-core machine without a GPU):
+
+| Part | Memory | CPU |
+|---|---|---|
+| Data engine (Node) | about 100 MB, flat | about 1% of one core |
+| Screen in headless Chrome | about 1.1–1.3 GB across all Chrome processes. The page process cleans back down to about 280 MB when Chrome collects garbage | about 0.6–0.8 of a core |
+| x264 encode, 1080p30 at 6 Mbps, `veryfast` | about 150–300 MB | about 1.4 cores (encoded 1.4× faster than real time on 2 cores) |
+
+- **Server size per live:** 4 vCPU and 4 GB RAM (8 GB is comfortable). Each extra live adds roughly 2 cores and 1.5 GB.
+- **Disk:** the app is under 15 MB, and the history cache grows by a few KB a year. Logs are the only thing that grows, so turn on log rotation (pm2 or journald). A 20–25 GB disk is plenty.
+- **Bandwidth:** a 6 Mbps stream uploads about 2 TB a month per live. Pick a plan whose monthly traffic covers that.
+- **Self-healing:** the screen reloads itself every `reloadHours` (6 by default), right as the live chart comes up. The Binance feed reconnects if it goes quiet for 60 seconds, and every other feed simply tries again on its next refresh.
 
 ## Ideas for next steps
 

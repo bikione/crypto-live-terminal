@@ -1,5 +1,6 @@
 import { C, fmt, el, esc, setTz } from './util.js';
 import { store, connect, onChange } from './store.js';
+import { applyCss, THEME } from './theme.js';
 import { PANELS } from './panels.js';
 import { scene as now } from './scenes/now.js';
 import { scene as market } from './scenes/market.js';
@@ -8,12 +9,12 @@ import { scene as drawdown } from './scenes/drawdown.js';
 import { scene as risk } from './scenes/risk.js';
 import { scene as monthly } from './scenes/monthly.js';
 import { scene as footprint } from './scenes/footprint.js';
-import { cyclesStack, drawdownStack } from './scenes/stack.js';
+import { drawdownStack } from './scenes/stack.js';
 
-const SCENES = { now, market, footprint, cycles, cyclesStack, drawdown, drawdownStack, risk, monthly };
+const SCENES = { now, market, footprint, cycles, drawdown, drawdownStack, risk, monthly };
 const SCENE_NAMES = {
   now: 'Live chart', market: 'Market heatmap', footprint: 'Market footprint', cycles: 'Cycle comparison',
-  cyclesStack: 'Cycles one by one', drawdown: 'Bear markets compared', drawdownStack: 'Bear markets one by one',
+  drawdown: 'Bear markets compared', drawdownStack: 'Bear markets one by one',
   risk: 'Cycle risk', monthly: 'Monthly returns',
 };
 const $ = (id) => document.getElementById(id);
@@ -21,6 +22,7 @@ const params = new URLSearchParams(location.search);
 
 // ---------- fit 1920x1080 into the window ----------
 const frame = $('frame');
+applyCss();
 let frameScale = 1;
 function fit() {
   frameScale = Math.min(innerWidth / 1920, innerHeight / 1080);
@@ -72,11 +74,11 @@ function setPrice(p) {
 
 // ---------- top bar ----------
 function fngColor(v) {
-  if (v < 25) return '#ff4a2a';
+  if (v < 25) return C.down;
   if (v < 45) return '#ff7a2f';
-  if (v <= 55) return '#ffb547';
+  if (v <= 55) return C.accent2;
   if (v <= 75) return '#7bd389';
-  return '#2fd3b0';
+  return C.up;
 }
 
 // Big Fear & Greed block: large number, large word, and a small 0-100 bar
@@ -154,8 +156,18 @@ for (const id of Object.keys(SCENES)) {
 }
 let activeScene = null; let prevScene = null; let prevUntil = 0; let sceneShownAt = 0;
 
+// Safety net for 24/7 runs: reload the page every few hours (browsers slowly
+// gather memory). It happens right as the live chart comes up, takes about
+// a second, and all data comes straight back from the data engine.
+const pageStart = Date.now();
+function maybeReload(id) {
+  const hours = store.config?.reloadHours ?? 6;
+  if (hours > 0 && id === 'now' && Date.now() - pageStart > hours * 3600000) location.reload();
+}
+
 function showScene(item) {
   const id = mainRot ? mainRot.resolve(item) : item.id;
+  maybeReload(id);
   if (activeScene && activeScene !== id) { prevScene = activeScene; prevUntil = performance.now() + 800; }
   for (const [k, c] of Object.entries(sceneCanvas)) c.classList.toggle('hidden', k !== id);
   activeScene = id;
@@ -200,10 +212,12 @@ function setupRotations() {
 
 // ---------- bottom strip + chat + ticker ----------
 function strip(nowTs) {
-  const list = (store.state?.events || []).filter((e) => e.ts > nowTs).slice(0, 4);
+  // events from today that already happened stay, marked "Happened today"
+  const list = (store.state?.events || []).slice(0, 4);
   const label = (k) => ({ fomc: 'FOMC', cpi: 'CPI', jobs: 'Jobs', crypto: 'Crypto', halving: 'Halving' }[k] || k);
   const html = list.map((e) => `<div class="strip-item"><span class="kind ${e.kind}">${label(e.kind)}</span>
-    <div class="t">${esc(e.title)}</div><div class="w">${fmt.dateEt(e.ts)}</div><div class="c">${fmt.countdownText(e.ts, nowTs)}</div></div>`).join('');
+    <div class="t">${esc(e.title)}</div><div class="w">${fmt.dateEt(e.ts)}</div>
+    ${e.ts <= nowTs ? '<div class="c done">Happened today</div>' : `<div class="c">${fmt.countdownText(e.ts, nowTs)}</div>`}</div>`).join('');
   if (html !== strip._html) { $('strip-items').innerHTML = html; strip._html = html; }
 }
 

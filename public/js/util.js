@@ -1,10 +1,5 @@
-export const C = {
-  bg: '#0b0a08', panel: '#14120e', line: '#2b251d', line2: '#3a3226',
-  grid: 'rgba(214, 178, 120, 0.075)', gridStrong: 'rgba(214, 178, 120, 0.16)',
-  text: '#f1e9d8', muted: '#a3967f', dim: '#6d6352',
-  ember: '#ff6a2b', amber: '#ffb547', teal: '#2fd3b0', up: '#2fd3b0', down: '#ff5a3c',
-  violet: '#9d8cff', cream: '#f1e9d8',
-};
+import { THEME } from './theme.js';
+export const C = { ...THEME, cream: THEME.text, ember: THEME.accent, amber: THEME.accent2, teal: THEME.up, violet: THEME.series[4] };
 
 export const SANS = "'Space Grotesk', 'Segoe UI', Roboto, sans-serif";
 export const MONO = "'JetBrains Mono', Consolas, monospace";
@@ -111,16 +106,16 @@ export function mix(a, b, t) {
 // diverging colour for % changes: down ember-red, flat dark, up teal
 export function changeColor(v, cap = 8) {
   const t = clamp(Math.abs(v) / cap, 0, 1);
-  const base = '#2a241c';
-  return v >= 0 ? mix(base, '#1fb595', 0.25 + 0.75 * t) : mix(base, '#e0452a', 0.25 + 0.75 * t);
+  const base = C.neutral;
+  return v >= 0 ? mix(base, C.upStrong, 0.25 + 0.75 * t) : mix(base, C.downStrong, 0.25 + 0.75 * t);
 }
 
 // cool-to-hot colour for 0..1 scores
 export function riskColor(t) {
   t = clamp(t, 0, 1);
-  if (t < 0.35) return mix('#2fd3b0', '#7bd389', t / 0.35);
+  if (t < 0.35) return mix(C.up, '#7bd389', t / 0.35);
   if (t < 0.6) return mix('#7bd389', '#ffb547', (t - 0.35) / 0.25);
-  return mix('#ffb547', '#ff4a2a', (t - 0.6) / 0.4);
+  return mix('#ffb547', C.down, (t - 0.6) / 0.4);
 }
 
 export function ema(values, n) {
