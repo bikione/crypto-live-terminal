@@ -132,6 +132,21 @@ public/
 config/                 screen.json, events.json
 ```
 
+## Running it 24/7 on a rented server
+
+Measured in a 7-minute soak test (demo data, every scene and panel, 1920×1080, 2-core machine without a GPU):
+
+| Part | Memory | CPU |
+|---|---|---|
+| Data engine (Node) | about 100 MB, flat | about 1% of one core |
+| Screen in headless Chrome | about 1.1–1.3 GB across all Chrome processes. The page process cleans back down to about 280 MB when Chrome collects garbage | about 0.6–0.8 of a core |
+| x264 encode, 1080p30 at 6 Mbps, `veryfast` | about 150–300 MB | about 1.4 cores (encoded 1.4× faster than real time on 2 cores) |
+
+- **Server size per live:** 4 vCPU and 4 GB RAM (8 GB is comfortable). Each extra live adds roughly 2 cores and 1.5 GB.
+- **Disk:** the app is under 15 MB, and the history cache grows by a few KB a year. Logs are the only thing that grows, so turn on log rotation (pm2 or journald). A 20–25 GB disk is plenty.
+- **Bandwidth:** a 6 Mbps stream uploads about 2 TB a month per live. Pick a plan whose monthly traffic covers that.
+- **Self-healing:** the screen reloads itself every `reloadHours` (6 by default), right as the live chart comes up. The Binance feed reconnects if it goes quiet for 60 seconds, and every other feed simply tries again on its next refresh.
+
 ## Ideas for next steps
 
 - Run on a small server (headless Chrome → ffmpeg → YouTube RTMP) so no home PC has to stay on

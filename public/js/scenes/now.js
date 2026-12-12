@@ -24,6 +24,7 @@ const LUT = (() => {
 })();
 
 let heatImg = null;
+const heatBuf = { cv: null, img: null };
 let builtVersion = -1;
 let view = { lo: null, hi: null };
 
@@ -43,10 +44,16 @@ function buildHeat(windowStart) {
   const p97 = sample.length ? sample[Math.floor(sample.length * 0.99)] : 1;
   const floor = sample.length ? sample[Math.floor(sample.length * 0.6)] : 0;
 
-  const cv = heatImg?.canvas && heatImg.canvas.width === W && heatImg.canvas.height === H ? heatImg.canvas : document.createElement('canvas');
-  cv.width = W; cv.height = H;
-  const cx = cv.getContext('2d');
-  const img = cx.createImageData(W, H);
+  // One canvas and one pixel buffer, reused for the whole run (a 24/7 stream
+  // must not allocate a new image every 30 seconds). They only ever grow.
+  if (!heatBuf.cv) heatBuf.cv = document.createElement('canvas');
+  const cv = heatBuf.cv;
+  if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W + 40); cv.height = Math.max(cv.height, H + 60); heatBuf.img = null; }
+  const cx = cv.getContext('2d', { willReadFrequently: false });
+  if (!heatBuf.img || heatBuf.img.width !== W || heatBuf.img.height !== H) heatBuf.img = cx.createImageData(W, H);
+  const img = heatBuf.img;
+  img.data.fill(0);
+  cx.clearRect(0, 0, cv.width, cv.height);
   const d = img.data;
   cols.forEach((c, x) => {
     for (let j = 0; j < c.bins.length; j++) {
@@ -63,7 +70,7 @@ function buildHeat(windowStart) {
   });
   cx.putImageData(img, 0, 0);
   const dt = (cols[cols.length - 1].t - cols[0].t) / Math.max(1, cols.length - 1);
-  heatImg = { canvas: cv, t0: cols[0].t, dt, top: hi, bottom: lo, last: cols[cols.length - 1], p97, bin };
+  heatImg = { canvas: cv, w: W, h: H, t0: cols[0].t, dt, top: hi, bottom: lo, last: cols[cols.length - 1], p97, bin };
 }
 
 export const scene = {
@@ -123,9 +130,9 @@ export const scene = {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       const x0 = xOf(heatImg.t0);
-      const x1 = xOf(heatImg.t0 + heatImg.dt * heatImg.canvas.width);
+      const x1 = xOf(heatImg.t0 + heatImg.dt * heatImg.w);
       ctx.globalAlpha = 0.85;
-      ctx.drawImage(heatImg.canvas, x0, yOf(heatImg.top), x1 - x0, yOf(heatImg.bottom) - yOf(heatImg.top));
+      ctx.drawImage(heatImg.canvas, 0, 0, heatImg.w, heatImg.h, x0, yOf(heatImg.top), x1 - x0, yOf(heatImg.bottom) - yOf(heatImg.top));
       ctx.globalAlpha = 1;
     }
     ctx.restore();

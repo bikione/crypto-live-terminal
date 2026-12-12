@@ -5,6 +5,7 @@
   "displayTimeZone": "America/New_York",
   "displayTimeZoneLabel": "ET",
   "theme": "neon",
+  "reloadHours": 6,
   "themeHelp": "Colour theme: neon, ember, paper, fortune, editorial, nightowl, tokyo. Reload the screen (or the OBS source) after changing it.",
 
   "mainScenes": [

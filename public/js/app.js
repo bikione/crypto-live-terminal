@@ -156,8 +156,18 @@ for (const id of Object.keys(SCENES)) {
 }
 let activeScene = null; let prevScene = null; let prevUntil = 0; let sceneShownAt = 0;
 
+// Safety net for 24/7 runs: reload the page every few hours (browsers slowly
+// gather memory). It happens right as the live chart comes up, takes about
+// a second, and all data comes straight back from the data engine.
+const pageStart = Date.now();
+function maybeReload(id) {
+  const hours = store.config?.reloadHours ?? 6;
+  if (hours > 0 && id === 'now' && Date.now() - pageStart > hours * 3600000) location.reload();
+}
+
 function showScene(item) {
   const id = mainRot ? mainRot.resolve(item) : item.id;
+  maybeReload(id);
   if (activeScene && activeScene !== id) { prevScene = activeScene; prevUntil = performance.now() + 800; }
   for (const [k, c] of Object.entries(sceneCanvas)) c.classList.toggle('hidden', k !== id);
   activeScene = id;
