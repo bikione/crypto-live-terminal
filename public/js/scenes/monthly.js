@@ -34,10 +34,10 @@ export const scene = {
       const x = L + col * cw + 2; const y = T + row * rh + 2;
       const tw = cw - 4; const th = rh - 4;
       const sy = th * p;
-      ctx.fillStyle = value == null ? 'rgba(255,255,255,0.03)' : changeColor(value, isYear ? 120 : 25);
+      ctx.fillStyle = value == null ? `rgba(${C.rgb.overlay},0.03)` : changeColor(value, isYear ? 120 : 25);
       roundRect(ctx, x, y + (th - sy) / 2, tw, sy, 4); ctx.fill();
       if (p > 0.7 && value != null) {
-        ctx.fillStyle = '#fff7ea'; ctx.font = `${isYear ? 700 : 600} ${isYear ? 16 : 15}px ${MONO}`;
+        ctx.fillStyle = C.onTile; ctx.font = `${isYear ? 700 : 600} ${isYear ? 16 : 15}px ${MONO}`;
         ctx.fillText(label, x + tw / 2, y + th / 2 + 5);
       }
     };
@@ -68,20 +68,20 @@ export const scene = {
       const tw = (cw - 4) * (1 + 0.45 * pop); const th = (rh - 4) * (1 + 0.6 * pop);
       const x = L + curM * cw + cw / 2 - tw / 2; const y = T + r * rh + rh / 2 - th / 2;
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; roundRect(ctx, x + 3, y + 5, tw, th, 7); ctx.fill();
-      ctx.fillStyle = v == null ? '#2a241c' : changeColor(v, 25);
+      ctx.fillStyle = v == null ? C.neutral : changeColor(v, 25);
       roundRect(ctx, x, y, tw, th, 7); ctx.fill();
       ctx.strokeStyle = C.amber; ctx.lineWidth = 3;
       ctx.globalAlpha = 0.7 + 0.3 * Math.sin(now / 300);
       roundRect(ctx, x, y, tw, th, 7); ctx.stroke();
       ctx.globalAlpha = 1; ctx.lineWidth = 1;
-      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+      ctx.fillStyle = C.onTile; ctx.textAlign = 'center';
       ctx.font = `800 ${Math.round(20 + 4 * pop)}px ${MONO}`;
       ctx.fillText(v == null ? '--' : (v > 0 ? '+' : '') + v.toFixed(1) + '%', x + tw / 2, y + th / 2 + 8);
       const tag = `${MONTHS[curM]} ${curY} so far`;
       ctx.font = `700 15px ${SANS}`;
       const tgw = ctx.measureText(tag).width;
       ctx.fillStyle = C.amber; roundRect(ctx, x + tw / 2 - tgw / 2 - 8, y - 24, tgw + 16, 22, 5); ctx.fill();
-      ctx.fillStyle = '#1a0800'; ctx.fillText(tag, x + tw / 2, y - 8);
+      ctx.fillStyle = C.onAccent; ctx.fillText(tag, x + tw / 2, y - 8);
       ctx.textAlign = 'left';
     }
     // divider before average row

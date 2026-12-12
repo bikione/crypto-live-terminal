@@ -4,7 +4,7 @@ import { C, SANS, MONO, fmt, fitCanvas, easeInOut, clamp, roundRect } from '../u
 import { store } from '../store.js';
 
 // same colours as the matching cycle on the cycles scene
-const PAST = ['#8a7f6c', '#c9a66b', '#4fb3a0', '#e6d6b2', '#9d8cff'];
+const PAST = C.series;
 
 export const scene = {
   id: 'drawdown',
@@ -60,7 +60,7 @@ export const scene = {
         const label = `${b.label} ${Math.round(b.bottomPct)}%`;
         const tw = ctx.measureText(label).width;
         const lx = x + 10; const ly = y + 6 + (i % 2 ? 22 : 0);
-        ctx.fillStyle = 'rgba(11,10,8,0.82)'; roundRect(ctx, lx - 6, ly - 18, tw + 12, 25, 5); ctx.fill();
+        ctx.fillStyle = `rgba(${C.rgb.bg},0.82)`; roundRect(ctx, lx - 6, ly - 18, tw + 12, 25, 5); ctx.fill();
         ctx.fillStyle = b._col; ctx.fillText(label, lx, ly);
       }
     });
@@ -73,10 +73,10 @@ export const scene = {
         pts.forEach(([d, v]) => ctx.lineTo(xOf(d), yOf(v)));
         ctx.lineTo(xOf(pts[pts.length - 1][0]), yOf(0)); ctx.closePath();
         const g = ctx.createLinearGradient(0, T, 0, B);
-        g.addColorStop(0, 'rgba(255,106,43,0.05)'); g.addColorStop(1, 'rgba(255,106,43,0.42)');
+        g.addColorStop(0, `rgba(${C.rgb.accent},0.05)`); g.addColorStop(1, `rgba(${C.rgb.accent},0.2)`);
         ctx.fillStyle = g; ctx.fill();
         ctx.beginPath(); pts.forEach(([d, v], k) => (k ? ctx.lineTo(xOf(d), yOf(v)) : ctx.moveTo(xOf(d), yOf(v))));
-        ctx.shadowColor = 'rgba(255,106,43,0.8)'; ctx.shadowBlur = 12;
+        ctx.shadowColor = `rgba(${C.rgb.accent},0.8)`; ctx.shadowBlur = 12;
         ctx.strokeStyle = C.ember; ctx.lineWidth = 4; ctx.stroke(); ctx.shadowBlur = 0;
       }
     }
@@ -87,13 +87,13 @@ export const scene = {
       const x = xOf(head[0]); const y = yOf(head[1]);
       const pulse = 1 + 0.5 * Math.sin(now / 250);
       ctx.fillStyle = C.ember; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,106,43,0.6)'; ctx.beginPath(); ctx.arc(x, y, 6 + pulse * 6, 0, 7); ctx.stroke();
+      ctx.strokeStyle = `rgba(${C.rgb.accent},0.6)`; ctx.beginPath(); ctx.arc(x, y, 6 + pulse * 6, 0, 7); ctx.stroke();
       const lowPt = cur.points.reduce((a, b) => (b[1] < a[1] ? b : a));
       const label = `Now ${head[1].toFixed(1)}% · day ${head[0]} · worst so far ${lowPt[1].toFixed(1)}%`;
       ctx.font = `700 16px ${SANS}`;
       const tw = ctx.measureText(label).width;
       const lx = clamp(x + 14, L, R - tw - 16); const ly = y - 22;
-      ctx.fillStyle = 'rgba(11,10,8,0.85)'; roundRect(ctx, lx - 8, ly - 16, tw + 16, 24, 5); ctx.fill();
+      ctx.fillStyle = `rgba(${C.rgb.bg},0.85)`; roundRect(ctx, lx - 8, ly - 16, tw + 16, 24, 5); ctx.fill();
       ctx.fillStyle = C.amber; ctx.fillText(label, lx, ly);
     }
 
@@ -110,7 +110,7 @@ export const scene = {
 
     // side card
     const cx = w - cardW - 14; const top = 10;
-    ctx.fillStyle = 'rgba(255,255,255,0.025)'; roundRect(ctx, cx, top, cardW, h - 30, 12); ctx.fill();
+    ctx.fillStyle = `rgba(${C.rgb.overlay},0.025)`; roundRect(ctx, cx, top, cardW, h - 30, 12); ctx.fill();
     ctx.strokeStyle = C.line; ctx.stroke();
     ctx.fillStyle = C.muted; ctx.font = `600 14px ${SANS}`;
     ctx.fillText('FROM THE ALL-TIME HIGH', cx + 18, top + 30);

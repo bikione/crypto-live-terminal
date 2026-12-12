@@ -77,8 +77,8 @@ export const scene = {
     ctx.fillStyle = C.dim; ctx.font = `500 13px ${SANS}`;
     ctx.fillText(`BREADTH · ${upCount} OF ${m.coins.length} UP TODAY`, bx, T + 14);
     const frac = upCount / m.coins.length;
-    ctx.fillStyle = 'rgba(47,211,176,0.8)'; roundRect(ctx, bx, T + 26, bw * frac, 14, 3); ctx.fill();
-    ctx.fillStyle = 'rgba(255,90,60,0.8)'; roundRect(ctx, bx + bw * frac + 2, T + 26, Math.max(0, bw * (1 - frac) - 2), 14, 3); ctx.fill();
+    ctx.fillStyle = `rgba(${C.rgb.up},0.8)`; roundRect(ctx, bx, T + 26, bw * frac, 14, 3); ctx.fill();
+    ctx.fillStyle = `rgba(${C.rgb.down},0.8)`; roundRect(ctx, bx + bw * frac + 2, T + 26, Math.max(0, bw * (1 - frac) - 2), 14, 3); ctx.fill();
 
     // tiles
     const top = T + headH + 8; const bottom = h - 24;
@@ -101,17 +101,17 @@ export const scene = {
       ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1; ctx.stroke();
       if (rw > 44 && rh > 30) {
         const fs = clamp(Math.min(rw / 3.4, rh / 2.9), 13, 60);
-        ctx.fillStyle = '#fff7ea'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = C.onTile; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = `700 ${fs}px ${SANS}`;
         const showPrice = rh > fs * 3.2 && rw > 90;
         const yS = cy - (showPrice ? fs * 0.75 : fs * 0.35);
         ctx.fillText(c.sym, cx, yS);
         ctx.font = `600 ${Math.max(10, fs * 0.46)}px ${MONO}`;
-        ctx.fillStyle = 'rgba(255,247,234,0.9)';
+        ctx.fillStyle = `rgba(${C.rgb.onTile},0.9)`;
         ctx.fillText(fmt.pct(c.chg24, 1), cx, yS + fs * 0.78);
         if (showPrice) {
           ctx.font = `500 ${Math.max(10, fs * 0.36)}px ${MONO}`;
-          ctx.fillStyle = 'rgba(255,247,234,0.7)';
+          ctx.fillStyle = `rgba(${C.rgb.onTile},0.7)`;
           ctx.fillText(fmt.coinPrice(c.price), cx, yS + fs * 1.35);
         }
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';

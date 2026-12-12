@@ -4,9 +4,9 @@
 import { C, SANS, MONO, fmt, fitCanvas, easeInOut, easeOut, clamp, lerp, mix, niceStep, roundRect } from '../util.js';
 import { store } from '../store.js';
 
-const FAN_BASE = '#1d5a78';
-const CURRENT = '#ff6a2b';
-const PAST = ['#f4e04d', '#f7c548', '#f5a742', '#ef8a3c', '#e8683a'];
+const FAN_BASE = C.fanBase;
+const CURRENT = C.accent;
+const PAST = C.fan;
 
 // many thin lines fanning out from the baseline to the real line
 function fan(ctx, pts, baseY, color, thick, n = 14) {
@@ -20,7 +20,9 @@ function fan(ctx, pts, baseY, color, thick, n = 14) {
     ctx.strokeStyle = mix(FAN_BASE, color, Math.pow(f, 0.85));
     ctx.globalAlpha = k === n ? 1 : 0.22 + 0.6 * f;
     ctx.lineWidth = k === n ? thick : 1;
+    if (k === n && C.glowLines) { ctx.shadowColor = color; ctx.shadowBlur = 10; }
     ctx.stroke();
+    ctx.shadowBlur = 0;
   }
   ctx.globalAlpha = 1;
   ctx.lineWidth = 1;
@@ -30,7 +32,7 @@ function label(ctx, text, x, y, color, size = 16, align = 'left', bg = true) {
   ctx.font = `700 ${size}px ${SANS}`;
   const tw = ctx.measureText(text).width;
   const lx = align === 'right' ? x - tw : align === 'center' ? x - tw / 2 : x;
-  if (bg) { ctx.fillStyle = 'rgba(11,10,8,0.82)'; roundRect(ctx, lx - 6, y - size, tw + 12, size + 8, 5); ctx.fill(); }
+  if (bg) { ctx.fillStyle = `rgba(${C.rgb.bg},0.82)`; roundRect(ctx, lx - 6, y - size, tw + 12, size + 8, 5); ctx.fill(); }
   ctx.fillStyle = color; ctx.fillText(text, lx, y);
 }
 
@@ -85,7 +87,7 @@ export const drawdownStack = {
       const yOf = (v) => top + (v / yMin) * (bot - top);
       yFns.push(yOf);
 
-      ctx.fillStyle = b.current ? 'rgba(255,106,43,0.05)' : 'rgba(255,255,255,0.018)';
+      ctx.fillStyle = b.current ? `rgba(${C.rgb.accent},0.05)` : `rgba(${C.rgb.overlay},0.018)`;
       roundRect(ctx, 8, P.y, w - 16, P.h, 8); ctx.fill();
       ctx.fillStyle = color; ctx.font = `700 ${i === 0 ? 26 : 19}px ${SANS}`;
       ctx.fillText(b.label + (b.current ? '  (now)' : ''), 22, P.y + (i === 0 ? 36 : 28));
@@ -101,7 +103,7 @@ export const drawdownStack = {
           ctx.fillStyle = C.dim; ctx.fillText(p + '%', LX + 4, y - 4);
         }
       }
-      ctx.strokeStyle = 'rgba(29,90,120,0.8)'; ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = `rgba(${C.rgb.fanBase},0.8)`; ctx.setLineDash([2, 3]);
       ctx.beginPath(); ctx.moveTo(LX, yOf(0)); ctx.lineTo(RX, yOf(0)); ctx.stroke(); ctx.setLineDash([]);
 
       const reveal = easeInOut((age - i * 350) / 2600);
@@ -130,7 +132,7 @@ export const drawdownStack = {
     if (cur && ready) {
       const day = cur.points[cur.points.length - 1][0];
       const x = xOf(day);
-      ctx.strokeStyle = 'rgba(255,181,71,0.7)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+      ctx.strokeStyle = `rgba(${C.rgb.accent2},0.7)`; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, axisY - 6); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
       rows.forEach((b, i) => {
         let v = null;

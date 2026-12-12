@@ -110,6 +110,7 @@ Plain questions work too ("what's the fear and greed?", "when is the next fomc?"
 - `nowChart`: candle timeframe (5m), hours shown (8), heatmap bin size ($10), range (±2%), sample rate (30s), big-order threshold ($100K).
 - `cycles.lows`: cycle low dates used to line up the cycles (the real low within 60 days is found automatically). The current cycle starts at the lowest close after the latest all-time high.
 - `displayTimeZone`: the clock and event times (ET by default).
+- `theme`: colour theme. `neon` (default), `ember`, `paper`, `fortune`, `editorial`, `nightowl` or `tokyo`. Reload the screen (or refresh the OBS source) after changing it. To try one without editing the file, add `?theme=tokyo` to the address.
 
 `config/events.json`: macro events. Add your own crypto events under `custom`.
 

@@ -57,7 +57,7 @@ export const scene = {
       ctx.fillStyle = C.text; ctx.font = `600 16px ${SANS}`; ctx.fillText(c.label, x, y);
       ctx.fillStyle = C.muted; ctx.font = `500 15px ${MONO}`; ctx.textAlign = 'right';
       ctx.fillText(c.ratio != null ? `${c.ratio.toFixed(2)}x  ·  ${Math.round((c.pct ?? 0) * 100)}th pct` : 'n/a', x + bw, y); ctx.textAlign = 'left';
-      ctx.fillStyle = 'rgba(255,255,255,0.06)'; roundRect(ctx, x, y + 10, bw, 10, 5); ctx.fill();
+      ctx.fillStyle = `rgba(${C.rgb.overlay},0.06)`; roundRect(ctx, x, y + 10, bw, 10, 5); ctx.fill();
       const p = clamp((c.pct ?? 0) * easeOut((age - 600 - i * 200) / 900), 0, 1);
       ctx.fillStyle = riskColor(c.pct ?? 0); roundRect(ctx, x, y + 10, Math.max(6, bw * p), 10, 5); ctx.fill();
     });

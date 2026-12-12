@@ -3,7 +3,7 @@
 import { C, SANS, MONO, fmt, fitCanvas, easeInOut, clamp, roundRect, lerp, niceStep } from '../util.js';
 import { store } from '../store.js';
 
-const PAST = ['#8a7f6c', '#c9a66b', '#4fb3a0', '#e6d6b2', '#9d8cff'];
+const PAST = C.series;
 const TICKS = [0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 7.5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 2000];
 const ZOOM_AT = 12000; // ms after the scene appears, zoom into the early days
 
@@ -116,7 +116,7 @@ export const scene = {
         const label = `${g.peakDate.slice(0, 4)} top · ${g.peakMultiple >= 100 ? Math.round(g.peakMultiple) : g.peakMultiple.toFixed(1)}x`;
         const tw = ctx.measureText(label).width;
         const lx = clamp(px - tw / 2, L + 4, R - tw - 4); const ly = Math.max(T + 34, py - 14);
-        ctx.fillStyle = 'rgba(11,10,8,0.82)'; roundRect(ctx, lx - 7, ly - 19, tw + 14, 27, 6); ctx.fill();
+        ctx.fillStyle = `rgba(${C.rgb.bg},0.82)`; roundRect(ctx, lx - 7, ly - 19, tw + 14, 27, 6); ctx.fill();
         ctx.fillStyle = col; ctx.fillText(label, lx, ly);
       }
     });
@@ -130,10 +130,10 @@ export const scene = {
         ctx.beginPath(); pts.forEach(([d, m], i) => (i ? ctx.lineTo(xOf(d), yOf(m)) : ctx.moveTo(xOf(d), yOf(m))));
         ctx.lineTo(xOf(pts[pts.length - 1][0]), B); ctx.lineTo(xOf(0), B); ctx.closePath();
         const g = ctx.createLinearGradient(0, T, 0, B);
-        g.addColorStop(0, 'rgba(255,106,43,0.28)'); g.addColorStop(1, 'rgba(255,106,43,0.02)');
+        g.addColorStop(0, `rgba(${C.rgb.accent},0.28)`); g.addColorStop(1, `rgba(${C.rgb.accent},0.02)`);
         ctx.fillStyle = g; ctx.fill();
         ctx.beginPath(); pts.forEach(([d, m], i) => (i ? ctx.lineTo(xOf(d), yOf(m)) : ctx.moveTo(xOf(d), yOf(m))));
-        ctx.shadowColor = 'rgba(255,106,43,0.8)'; ctx.shadowBlur = 12;
+        ctx.shadowColor = `rgba(${C.rgb.accent},0.8)`; ctx.shadowBlur = 12;
         ctx.strokeStyle = C.ember; ctx.lineWidth = 4; ctx.stroke(); ctx.shadowBlur = 0;
       }
     }
@@ -142,7 +142,7 @@ export const scene = {
     // today marker across cycles
     if (cur && curReveal >= 1 && cy.currentDay != null) {
       const x = xOf(cy.currentDay);
-      ctx.strokeStyle = 'rgba(255,181,71,0.5)'; ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = `rgba(${C.rgb.accent2},0.5)`; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); ctx.setLineDash([]);
       for (const g of past) {
         const v = cy.compare?.find((c) => c.label === g.label)?.multiple;
@@ -152,12 +152,12 @@ export const scene = {
       const head = cur.points[cur.points.length - 1];
       const pulse = 1 + 0.5 * Math.sin(now / 250);
       ctx.fillStyle = C.ember; ctx.beginPath(); ctx.arc(x, yOf(head[1]), 6, 0, 7); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,106,43,0.6)'; ctx.beginPath(); ctx.arc(x, yOf(head[1]), 6 + pulse * 6, 0, 7); ctx.stroke();
+      ctx.strokeStyle = `rgba(${C.rgb.accent},0.6)`; ctx.beginPath(); ctx.arc(x, yOf(head[1]), 6 + pulse * 6, 0, 7); ctx.stroke();
       const label = `Today · day ${cy.currentDay} · ${head[1].toFixed(2)}x`;
       ctx.font = `700 16px ${SANS}`;
       const tw = ctx.measureText(label).width;
       const lx = clamp(x + 12, L, R - tw - 16); const ly = yOf(head[1]) - 30;
-      ctx.fillStyle = 'rgba(11,10,8,0.85)'; roundRect(ctx, lx - 8, ly - 16, tw + 16, 24, 5); ctx.fill();
+      ctx.fillStyle = `rgba(${C.rgb.bg},0.85)`; roundRect(ctx, lx - 8, ly - 16, tw + 16, 24, 5); ctx.fill();
       ctx.fillStyle = C.amber; ctx.fillText(label, lx, ly);
     }
 
@@ -173,7 +173,7 @@ export const scene = {
 
     // side card: same day comparison
     const cx = w - cardW - 14; const cyTop = 10;
-    ctx.fillStyle = 'rgba(255,255,255,0.025)'; roundRect(ctx, cx, cyTop, cardW, h - 30, 12); ctx.fill();
+    ctx.fillStyle = `rgba(${C.rgb.overlay},0.025)`; roundRect(ctx, cx, cyTop, cardW, h - 30, 12); ctx.fill();
     ctx.strokeStyle = C.line; ctx.stroke();
     ctx.fillStyle = C.muted; ctx.font = `600 14px ${SANS}`;
     ctx.fillText('SAME DAY IN EVERY CYCLE', cx + 18, cyTop + 30);
@@ -194,7 +194,7 @@ export const scene = {
       const val = r.multiple != null ? r.multiple.toFixed(2) + 'x' : '--';
       ctx.textAlign = 'right'; ctx.fillText(val, cx + cardW - 18, y); ctx.textAlign = 'left';
       const bw = (cardW - 36) * clamp(Math.log(r.multiple || 1) / Math.log(maxM), 0.02, 1) * easeInOut((age - 800 - i * 150) / 900);
-      ctx.fillStyle = 'rgba(255,255,255,0.06)'; roundRect(ctx, cx + 18, y + 10, cardW - 36, 8, 4); ctx.fill();
+      ctx.fillStyle = `rgba(${C.rgb.overlay},0.06)`; roundRect(ctx, cx + 18, y + 10, cardW - 36, 8, 4); ctx.fill();
       ctx.fillStyle = col; roundRect(ctx, cx + 18, y + 10, Math.max(4, bw), 8, 4); ctx.fill();
     });
     const tops = past.filter((g) => g.peakDay != null);

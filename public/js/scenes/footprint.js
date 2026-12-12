@@ -123,12 +123,12 @@ export const scene = {
       ctx.fillStyle = n.cat.color;
       ctx.beginPath(); ctx.arc(n.x, n.y + fy, r, 0, Math.PI * 2); ctx.fill();
       const chg = n.coin.chg24 ?? 0;
-      ctx.strokeStyle = chg >= 0 ? 'rgba(63,240,200,0.95)' : 'rgba(255,74,42,0.95)';
+      ctx.strokeStyle = chg >= 0 ? `rgba(${C.rgb.up},0.95)` : `rgba(${C.rgb.down},0.95)`;
       ctx.lineWidth = clamp(r * 0.07, 2, 5);
       ctx.beginPath(); ctx.arc(n.x, n.y + fy, r - ctx.lineWidth / 2, 0, Math.PI * 2); ctx.stroke();
       if (n.r >= 34) {
         const fs = clamp(r * 0.44, 13, 70);
-        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = C.onTile; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = `700 ${fs}px ${SANS}`;
         ctx.fillText(n.sym, n.x, n.y + fy - fs * 0.22);
         ctx.font = `700 ${Math.max(12, fs * 0.42)}px ${MONO}`;

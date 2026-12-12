@@ -4,6 +4,8 @@
   "displayPair": "BTC/USDT",
   "displayTimeZone": "America/New_York",
   "displayTimeZoneLabel": "ET",
+  "theme": "neon",
+  "themeHelp": "Colour theme: neon, ember, paper, fortune, editorial, nightowl, tokyo. Reload the screen (or the OBS source) after changing it.",
 
   "mainScenes": [
     { "id": "now",                              "seconds": 150 },

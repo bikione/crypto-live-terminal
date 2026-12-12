@@ -165,6 +165,7 @@ function handle(user, text, opts = {}) {
   const a = answer(text);
   if (!a) return null;
   lastAsked.set(key, now);
+  if (lastAsked.size > 2000) for (const [k, t] of lastAsked) if (now - t > 3600000) lastAsked.delete(k);
   const out = a.length > 195 ? a.slice(0, 192) + '...' : a;
   state.chat.recent.unshift({ user: user || 'viewer', q: text.slice(0, 80), a: out, t: now });
   state.chat.recent.length = Math.min(state.chat.recent.length, 10);

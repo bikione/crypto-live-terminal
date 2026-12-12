@@ -1,5 +1,6 @@
 import { C, fmt, el, esc, setTz } from './util.js';
 import { store, connect, onChange } from './store.js';
+import { applyCss, THEME } from './theme.js';
 import { PANELS } from './panels.js';
 import { scene as now } from './scenes/now.js';
 import { scene as market } from './scenes/market.js';
@@ -21,6 +22,7 @@ const params = new URLSearchParams(location.search);
 
 // ---------- fit 1920x1080 into the window ----------
 const frame = $('frame');
+applyCss();
 let frameScale = 1;
 function fit() {
   frameScale = Math.min(innerWidth / 1920, innerHeight / 1080);
@@ -72,11 +74,11 @@ function setPrice(p) {
 
 // ---------- top bar ----------
 function fngColor(v) {
-  if (v < 25) return '#ff4a2a';
+  if (v < 25) return C.down;
   if (v < 45) return '#ff7a2f';
-  if (v <= 55) return '#ffb547';
+  if (v <= 55) return C.accent2;
   if (v <= 75) return '#7bd389';
-  return '#2fd3b0';
+  return C.up;
 }
 
 // Big Fear & Greed block: large number, large word, and a small 0-100 bar
